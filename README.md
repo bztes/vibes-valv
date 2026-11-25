@@ -11,7 +11,7 @@ Self-hosted web interface for backup repositories using [Borg](https://www.borgb
 
 ## Quick start
 
-Download [compose.yml](compose.yml) and [.env.example](.env.example) as `.env` next to it, adjust `.env` (all options are described there), then:
+Download [compose.yaml](compose.yaml) and [.env.example](.env.example) as `.env` next to it, adjust `.env` (all options are described there), then:
 
 ```sh
 docker compose up -d

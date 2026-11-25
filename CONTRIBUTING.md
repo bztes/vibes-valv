@@ -10,7 +10,7 @@ Local data is stored in `./data` (see `.env.example`). restic also works locally
 To build and run the container from source:
 
 ```sh
-docker compose -f compose.yml -f compose.dev.yml up --build
+docker compose -f compose.yaml -f compose.dev.yml up --build
 ```
 
 Before committing: `pnpm lint`, `pnpm check`, `pnpm test`.

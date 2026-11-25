@@ -1,7 +1,8 @@
+# Settings go into a .env file next to this file, see .env.example.
+
 services:
   brgkpr:
     image: ghcr.io/bztes/vibes-brgkpr:latest
-    container_name: brgkpr
     restart: unless-stopped
     ports:
       - '3000:3000' # web interface and restic REST server under /restic/ (put a reverse proxy with TLS in front of it)
