@@ -1,4 +1,4 @@
-# vibes-brgkpr
+# @bztes/vibes-brgkpr
 
 ## 0.2.0
 
