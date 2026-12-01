@@ -1,5 +1,11 @@
 # @bztes/vibes-valv
 
+## 0.3.0
+
+### Minor Changes
+
+- [`1644619`](https://github.com/bztes/vibes-valv/commit/1644619dc25efd02a455892bb3d00717caa084f9) Thanks [@bztes](https://github.com/bztes)! - Rename to Valv
+
 ## 0.2.0
 
 ### Minor Changes
