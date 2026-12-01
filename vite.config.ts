@@ -7,7 +7,7 @@ import type { Plugin } from 'vite';
 
 type Handler = (req: unknown, res: unknown) => void;
 const resticHandler = () =>
-	(globalThis as Record<symbol, Handler | undefined>)[Symbol.for('brgkpr.restic')];
+	(globalThis as Record<symbol, Handler | undefined>)[Symbol.for('app.restic')];
 
 /**
  * Dev counterpart of server.js: routes /restic/ to the app's restic REST server before
@@ -16,7 +16,7 @@ const resticHandler = () =>
  */
 function restic(): Plugin {
 	return {
-		name: 'brgkpr-restic',
+		name: 'restic-server',
 		configureServer(server) {
 			server.httpServer?.on('listening', () => {
 				if (server.httpServer && 'requestTimeout' in server.httpServer)

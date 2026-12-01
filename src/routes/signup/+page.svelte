@@ -7,7 +7,7 @@
 	const { email, username, _password, _passwordConfirm } = signup.fields;
 </script>
 
-<svelte:head><title>Sign up · brgkpr</title></svelte:head>
+<svelte:head><title>Sign up · Valv</title></svelte:head>
 
 <div class="w-full max-w-sm">
 	<div class="mb-8 flex flex-col items-center text-center">

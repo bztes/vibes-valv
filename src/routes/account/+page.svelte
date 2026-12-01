@@ -77,7 +77,7 @@
 	}
 </script>
 
-<svelte:head><title>Account · brgkpr</title></svelte:head>
+<svelte:head><title>Account · Valv</title></svelte:head>
 
 <PageHeader title="Account" description="Logged in as {me.name}" />
 

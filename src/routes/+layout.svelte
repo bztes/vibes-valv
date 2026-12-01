@@ -33,13 +33,13 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>brgkpr</title>
+	<title>Valv</title>
 </svelte:head>
 
 {#snippet brand()}
 	<a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight">
 		<img src={favicon} alt="" class="size-7" />
-		<span class="text-[17px]">brgkpr</span>
+		<span class="text-[17px]">Valv</span>
 	</a>
 {/snippet}
 

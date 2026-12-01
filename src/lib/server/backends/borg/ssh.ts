@@ -59,7 +59,7 @@ let queued: Promise<void> | null = null;
 
 /**
  * Regenerates the authorized_keys file. Every key grants access to exactly one borg
- * repository. Its forced command is the `brgkpr-serve` wrapper (docker/brgkpr-serve), which
+ * repository. Its forced command is the `borg-serve` wrapper (docker/borg-serve), which
  * changes into the repository root (see `repoRoot`) and runs
  * `borg serve --restrict-to-repository=<repo> [--append-only] [--storage-quota=<quota>]`.
  * It reports the open connection to the app, which rescans the repository once it ends
@@ -106,7 +106,7 @@ async function writeAuthorizedKeys() {
 	const keys = await db.select().from(accessKey);
 	const repos = await db.select().from(repo);
 
-	const lines = ['# Managed by brgkpr - DO NOT EDIT. This file is regenerated automatically.'];
+	const lines = ['# Managed by Valv - DO NOT EDIT. This file is regenerated automatically.'];
 
 	for (const u of users) {
 		if (u.disabled) continue;
@@ -129,7 +129,7 @@ async function writeAuthorizedKeys() {
 				`--key=${key.id}`,
 				`--notify=${sessionSocket}`
 			].join(' ');
-			lines.push(`command="${command}",restrict ${key.publicKey} brgkpr:${u.id}:${key.id}`);
+			lines.push(`command="${command}",restrict ${key.publicKey} key:${u.id}:${key.id}`);
 		}
 	}
 

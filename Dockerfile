@@ -32,8 +32,8 @@ COPY server.js ./
 COPY drizzle ./drizzle
 COPY docker/sshd_config /etc/ssh/sshd_config
 COPY docker/entrypoint.sh /entrypoint.sh
-COPY docker/brgkpr-serve ./docker/brgkpr-serve
-RUN chmod +x /entrypoint.sh ./docker/brgkpr-serve
+COPY docker/borg-serve ./docker/borg-serve
+RUN chmod +x /entrypoint.sh ./docker/borg-serve
 
 ENV NODE_ENV=production \
 	PORT=3000 \

@@ -2,19 +2,19 @@ import { join, resolve } from 'node:path';
 import { DATA_DIR, REPO_DIR } from '$app/env/private';
 import { isSafePath } from './backends/files.js';
 
-/** Everything brgkpr stores outside the repositories lives below DATA_DIR. */
+/** Everything the app stores outside the repositories lives below DATA_DIR. */
 export const dataDir = resolve(DATA_DIR);
 /** repositories are created under REPO_DIR/<user>/<repo> */
 export const repoDir = resolve(REPO_DIR);
 
-export const databaseFile = join(dataDir, 'brgkpr.db');
+export const databaseFile = join(dataDir, 'app.db');
 export const authorizedKeysFile = join(dataDir, 'ssh', 'authorized_keys');
 export const hostKeysDir = join(dataDir, 'ssh', 'host_keys');
-/** brgkpr-serve reports borg sessions here */
-export const sessionSocket = join(dataDir, 'brgkpr.sock');
+/** borg-serve reports borg sessions here */
+export const sessionSocket = join(dataDir, 'session.sock');
 
-/** forced SSH command, shipped next to the app (docker/brgkpr-serve) */
-export const borgServeCommand = resolve('docker', 'brgkpr-serve');
+/** forced SSH command, shipped next to the app (docker/borg-serve) */
+export const borgServeCommand = resolve('docker', 'borg-serve');
 export const migrationsDir = resolve('drizzle');
 
 // both are written into the authorized_keys options

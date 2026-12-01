@@ -16,7 +16,7 @@
 	});
 </script>
 
-<svelte:head><title>Dashboard · brgkpr</title></svelte:head>
+<svelte:head><title>Dashboard · Valv</title></svelte:head>
 
 <PageHeader
 	title="Dashboard"

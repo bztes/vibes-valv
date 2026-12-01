@@ -39,7 +39,7 @@
 	});
 </script>
 
-<svelte:head><title>Settings · brgkpr</title></svelte:head>
+<svelte:head><title>Settings · Valv</title></svelte:head>
 
 <PageHeader title="Settings" description="System-wide configuration." />
 
@@ -221,7 +221,7 @@
 					<Input {...m._smtpPassword.as('password')} autocomplete="new-password" />
 				</Field>
 				<Field label="Sender" issues={m.smtpFrom.issues()}>
-					<Input {...m.smtpFrom.as('text', s.smtpFrom)} placeholder="brgkpr <backup@example.com>" />
+					<Input {...m.smtpFrom.as('text', s.smtpFrom)} placeholder="Valv <backup@example.com>" />
 				</Field>
 				<Button disabled={!!updateSmtpSettings.pending}>Save</Button>
 			</form>

@@ -22,7 +22,7 @@ chmod 600 /data/ssh/host_keys/*_key
 chown borg:borg /data /data/ssh "$REPO_DIR"
 chmod 755 /data
 chmod 700 /data/ssh
-find /data -maxdepth 1 -name 'brgkpr.db*' -exec chown borg:borg {} +
+find /data -maxdepth 1 -name 'app.db*' -exec chown borg:borg {} +
 [ -f /data/ssh/authorized_keys ] && chown borg:borg /data/ssh/authorized_keys
 
 /usr/sbin/sshd -D -e &

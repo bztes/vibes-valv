@@ -1,4 +1,4 @@
-# brgkpr
+# Valv
 
 Self-hosted web interface for backup repositories using [Borg](https://www.borgbackup.org/) (over SSH) and [restic](https://restic.net/) (REST backend over HTTP).
 

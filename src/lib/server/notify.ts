@@ -36,7 +36,7 @@ async function sendMail(to: string, n: Notification) {
 	await transport.sendMail({
 		from: s.smtpFrom || s.smtpUser,
 		to,
-		subject: `[brgkpr] ${n.title}`,
+		subject: `[Valv] ${n.title}`,
 		text: n.message + link
 	});
 }

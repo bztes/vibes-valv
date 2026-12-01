@@ -29,7 +29,7 @@
 	const back = { href: '/admin/users', label: 'Users' };
 </script>
 
-<svelte:head><title>{u.name} · brgkpr</title></svelte:head>
+<svelte:head><title>{u.name} · Valv</title></svelte:head>
 
 <PageHeader
 	title={u.name}
@@ -145,7 +145,7 @@
 						{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
 					{/each}
 					<p class="text-sm text-zinc-600 dark:text-zinc-400">
-						Deleting removes the account and all of its repositories from brgkpr.
+						Deleting removes the account and all of its repositories from Valv.
 					</p>
 					<Checkbox
 						{...del.fields.deleteData.as('checkbox')}

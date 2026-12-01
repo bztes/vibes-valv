@@ -7,7 +7,7 @@
 	const { email, _password } = login.fields;
 </script>
 
-<svelte:head><title>Log in · brgkpr</title></svelte:head>
+<svelte:head><title>Log in · Valv</title></svelte:head>
 
 <div class="w-full max-w-sm">
 	<div class="mb-8 flex flex-col items-center text-center">

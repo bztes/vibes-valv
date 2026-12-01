@@ -1,5 +1,5 @@
 /**
- * The backup tools brgkpr can host. Shared with the browser; the server side of each type is a
+ * The backup tools the app can host. Shared with the browser; the server side of each type is a
  * backend in #lib/server/backends.
  */
 export const repoTypes = ['borg', 'restic'] as const;

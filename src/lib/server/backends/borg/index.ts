@@ -19,7 +19,7 @@ async function isInitialized(path: string) {
 }
 
 /**
- * Borg over SSH: sshd runs `borg serve` through the brgkpr-serve wrapper for each key (see
+ * Borg over SSH: sshd runs `borg serve` through the borg-serve wrapper for each key (see
  * ./ssh), which enforces append-only mode and quota and reports sessions (see ./socket).
  */
 export const borg: RepoBackend = {
@@ -47,7 +47,7 @@ export const borg: RepoBackend = {
 	},
 
 	/**
-	 * brgkpr-serve changes into the owner's directory (see `repoRoot`) before starting borg, so
+	 * borg-serve changes into the owner's directory (see `repoRoot`) before starting borg, so
 	 * the URL only contains the repository's directory name, its id (`/./` = relative to the
 	 * current directory).
 	 */

@@ -17,7 +17,7 @@
 	const back = { href: '/admin/users', label: 'Users' };
 </script>
 
-<svelte:head><title>New user · brgkpr</title></svelte:head>
+<svelte:head><title>New user · Valv</title></svelte:head>
 
 <PageHeader
 	title="New user"

@@ -24,7 +24,7 @@
 	}
 </script>
 
-<svelte:head><title>Repositories · brgkpr</title></svelte:head>
+<svelte:head><title>Repositories · Valv</title></svelte:head>
 
 <PageHeader
 	title="Repositories"

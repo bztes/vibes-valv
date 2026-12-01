@@ -17,7 +17,7 @@ const scryptAsync = promisify(scrypt) as (
 
 const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const SESSION_DAYS = 30;
-export const SESSION_COOKIE = 'brgkpr_session';
+export const SESSION_COOKIE = 'valv_session';
 
 /** Which of the given email / username already belong to another account. */
 export async function findTakenIdentity(

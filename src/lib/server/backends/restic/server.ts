@@ -63,7 +63,7 @@ export function handleRequest(req: IncomingMessage, res: ServerResponse) {
  * of the SvelteKit bundle, so the handler is passed through a global.
  */
 export function registerHandler() {
-	(globalThis as Record<symbol, unknown>)[Symbol.for('brgkpr.restic')] = handleRequest;
+	(globalThis as Record<symbol, unknown>)[Symbol.for('app.restic')] = handleRequest;
 }
 
 function send(res: ServerResponse, status: number, body?: string) {
@@ -79,7 +79,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 
 	const ctx = await authenticate(req, repoId);
 	if (!ctx) {
-		res.setHeader('WWW-Authenticate', 'Basic realm="brgkpr"');
+		res.setHeader('WWW-Authenticate', 'Basic realm="Valv"');
 		return send(res, 401);
 	}
 	const method = req.method ?? 'GET';

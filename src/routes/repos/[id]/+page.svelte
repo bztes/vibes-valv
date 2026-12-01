@@ -104,7 +104,7 @@
 		{
 			done: !!repo.lastBackupAt,
 			title: 'Run the first backup',
-			text: 'Afterwards brgkpr tracks every backup automatically.',
+			text: 'Afterwards Valv tracks every backup automatically.',
 			href: '#connect'
 		}
 	]);
@@ -142,7 +142,7 @@
 	}
 </script>
 
-<svelte:head><title>{repo.name} · brgkpr</title></svelte:head>
+<svelte:head><title>{repo.name} · Valv</title></svelte:head>
 
 <PageHeader title={repo.name} description={repo.description ?? undefined} {back}>
 	{#snippet badge()}
@@ -636,7 +636,7 @@
 	</div>
 {:else}
 	<div class="grid gap-6 lg:grid-cols-2">
-		<Card title="Monitoring" description="When should brgkpr warn you?" class="self-start">
+		<Card title="Monitoring" description="When should Valv warn you?" class="self-start">
 			<form {...update} class="flex flex-col gap-4">
 				<input {...update.fields.id.as('hidden', repo.id)} />
 				{#each update.fields.allIssues() ?? [] as issue (issue.message)}
@@ -701,7 +701,7 @@
 						{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
 					{/each}
 					<p class="text-sm text-zinc-600 dark:text-zinc-400">
-						Deleting removes the repository from brgkpr and revokes all access to it.
+						Deleting removes the repository from Valv and revokes all access to it.
 						{#if !repo.canDeleteData}
 							The backup data stays on the server – ask an administrator if it should be deleted.
 						{/if}

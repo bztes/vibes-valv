@@ -7,7 +7,7 @@ import { repo } from '../../db/schema.js';
 import { endSession, startSession } from '../../connections.js';
 
 /**
- * brgkpr-serve (the forced SSH command, see docker/brgkpr-serve) connects to this socket when
+ * borg-serve (the forced SSH command, see docker/borg-serve) connects to this socket when
  * an SSH session starts, sends one JSON line `{"session", "repo", "key", "client"}` and keeps
  * the socket open until `borg serve` has exited. Once the socket closes (also if the wrapper
  * gets killed) the session ends.
@@ -19,8 +19,8 @@ import { endSession, startSession } from '../../connections.js';
  * command, so they can't reach it.
  */
 export async function listenForSessions() {
-	const g = globalThis as { __brgkprSocket?: Server };
-	g.__brgkprSocket?.close(); // dev server reload
+	const g = globalThis as { __sessionSocket?: Server };
+	g.__sessionSocket?.close(); // dev server reload
 
 	// remove a socket left behind by a previous run (but never anything else)
 	try {
@@ -33,7 +33,7 @@ export async function listenForSessions() {
 	server.on('error', (e) => console.error('[borg] session socket failed', e));
 	server.unref();
 	server.listen(sessionSocket, () => void chmod(sessionSocket, 0o600).catch(() => {}));
-	g.__brgkprSocket = server;
+	g.__sessionSocket = server;
 }
 
 function handle(conn: Socket) {

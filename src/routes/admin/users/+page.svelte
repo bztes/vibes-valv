@@ -8,7 +8,7 @@
 	const me = $derived(await getMe());
 </script>
 
-<svelte:head><title>Users · brgkpr</title></svelte:head>
+<svelte:head><title>Users · Valv</title></svelte:head>
 
 <PageHeader title="Users" description="Manage accounts, roles and storage limits.">
 	{#snippet actions()}

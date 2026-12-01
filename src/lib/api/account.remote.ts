@@ -129,7 +129,7 @@ export const sendTestNotification = command(v.optional(v.string()), async (chann
 		{
 			kind: 'test',
 			title: 'Test notification',
-			message: `Hi ${displayName(fresh)}, your brgkpr notifications are working.`
+			message: `Hi ${displayName(fresh)}, your Valv notifications are working.`
 		},
 		channelId
 	);

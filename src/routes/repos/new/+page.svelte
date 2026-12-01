@@ -34,7 +34,7 @@
 	);
 </script>
 
-<svelte:head><title>New repository · brgkpr</title></svelte:head>
+<svelte:head><title>New repository · Valv</title></svelte:head>
 
 <PageHeader
 	title="New repository"

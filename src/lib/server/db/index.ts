@@ -1,4 +1,5 @@
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync } from 'node:fs';
+import { join } from 'node:path';
 import { drizzle } from 'drizzle-orm/libsql';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import { createClient } from '@libsql/client';
@@ -6,6 +7,14 @@ import * as schema from './schema.js';
 import { databaseFile, dataDir, migrationsDir } from '../paths.js';
 
 mkdirSync(dataDir, { recursive: true });
+
+// databases from before the rename were called brgkpr.db
+const legacyFile = join(dataDir, 'brgkpr.db');
+if (!existsSync(databaseFile) && existsSync(legacyFile)) {
+	for (const suffix of ['', '-wal', '-shm']) {
+		if (existsSync(legacyFile + suffix)) renameSync(legacyFile + suffix, databaseFile + suffix);
+	}
+}
 
 const client = createClient({ url: `file:${databaseFile}` });
 
