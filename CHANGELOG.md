@@ -1,5 +1,21 @@
 # @bztes/vibes-valv
 
+## 0.4.0
+
+### Minor Changes
+
+- [`6f70828`](https://github.com/bztes/vibes-valv/commit/6f708280d8e20414f0146c88bbb42587af72fd65) Thanks [@bztes](https://github.com/bztes)! - Browse the archives and snapshots of your repositories after confirming it's you and entering the repository password, which is never stored
+
+- [`afe8669`](https://github.com/bztes/vibes-valv/commit/afe8669d452ff0bce2a6b679c74c934d71c0cba0) Thanks [@bztes](https://github.com/bztes)! - ORIGIN is required and replaces the public URL setting
+
+- [`afe8669`](https://github.com/bztes/vibes-valv/commit/afe8669d452ff0bce2a6b679c74c934d71c0cba0) Thanks [@bztes](https://github.com/bztes)! - Sign in with passkeys or email sign-in links instead of passwords
+
+- [`afe8669`](https://github.com/bztes/vibes-valv/commit/afe8669d452ff0bce2a6b679c74c934d71c0cba0) Thanks [@bztes](https://github.com/bztes)! - Test the mail server connection and choose TLS or STARTTLS
+
+### Patch Changes
+
+- [`348e664`](https://github.com/bztes/vibes-valv/commit/348e66495d8e03d4a585e2cef9c4895a68fe46da) Thanks [@bztes](https://github.com/bztes)! - Use one shared color theme for light and dark mode across all pages
+
 ## 0.3.0
 
 ### Minor Changes
