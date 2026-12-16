@@ -1,23 +1,41 @@
+/**
+ * Logins and sessions. No passwords: users sign in with a passkey or an emailed sign-in link
+ * (`passkey.ts`, `login-link.ts`). Sessions: a random cookie value, stored as its SHA-256 so a
+ * leaked database doesn't leak sessions. The first user becomes admin.
+ */
+import { createHash, randomBytes } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
 import { getRequestEvent } from '$app/server';
-import { and, eq, gt, lt, ne, or } from 'drizzle-orm';
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { promisify } from 'node:util';
+import { and, count, eq, lt, ne, or } from 'drizzle-orm';
 import { db } from './db/index.js';
 import { session, user, type NotificationChannel, type User } from './db/schema.js';
+import { getSetting } from './settings.js';
 import { hasPermission, permissionKeys } from '#lib/permissions.js';
 import { displayName } from '#lib/format.js';
 
-const scryptAsync = promisify(scrypt) as (
-	password: string,
-	salt: Buffer,
-	keylen: number,
-	options: { N: number; r: number; p: number; maxmem: number }
-) => Promise<Buffer>;
-
-const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-const SESSION_DAYS = 30;
 export const SESSION_COOKIE = 'valv_session';
+const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;
+/** Security changes (passkeys, email) need a sign-in or confirmation this recent. */
+const VERIFIED_MS = 10 * 60_000;
+
+/** The signed-in session: its stored id (the cookie's hash) and when the user last proved it's them. */
+export type CurrentSession = { id: string; verifiedAt: Date | null };
+
+export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
+export const newToken = () => randomBytes(32).toString('base64url');
+
+/**
+ * Who may create an account: anyone in `setup` (no user yet; the first becomes admin) and `open`
+ * (an admin allows registration), nobody in `closed`.
+ */
+export async function signupMode() {
+	const [[{ n }], enabled] = await Promise.all([
+		db.select({ n: count() }).from(user),
+		getSetting('signupEnabled')
+	]);
+	if (n === 0) return 'setup' as const;
+	return enabled ? ('open' as const) : ('closed' as const);
+}
 
 /** Which of the given email / username already belong to another account. */
 export async function findTakenIdentity(
@@ -41,32 +59,9 @@ export async function findTakenIdentity(
 	};
 }
 
-export async function hashPassword(password: string) {
-	const salt = randomBytes(16);
-	const hash = await scryptAsync(password, salt, 64, SCRYPT);
-	return `scrypt$${salt.toString('base64')}$${hash.toString('base64')}`;
-}
+// --- sessions ---------------------------------------------------------------
 
-export async function verifyPassword(password: string, stored: string) {
-	const [algo, saltB64, hashB64] = stored.split('$');
-	if (algo !== 'scrypt' || !saltB64 || !hashB64) return false;
-	const expected = Buffer.from(hashB64, 'base64');
-	const actual = await scryptAsync(
-		password,
-		Buffer.from(saltB64, 'base64'),
-		expected.length,
-		SCRYPT
-	);
-	return timingSafeEqual(expected, actual);
-}
-
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
-
-export async function createSession(userId: string) {
-	const token = randomBytes(32).toString('base64url');
-	const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-	await db.insert(session).values({ id: hashToken(token), userId, expiresAt });
-
+function setCookie(token: string, expiresAt: Date) {
 	const { cookies, url } = getRequestEvent();
 	cookies.set(SESSION_COOKIE, token, {
 		path: '/',
@@ -77,30 +72,82 @@ export async function createSession(userId: string) {
 	});
 }
 
-export async function destroySession() {
-	const { cookies } = getRequestEvent();
-	const token = cookies.get(SESSION_COOKIE);
-	if (token) await db.delete(session).where(eq(session.id, hashToken(token)));
-	cookies.delete(SESSION_COOKIE, { path: '/' });
+export const currentSessionId = () => getRequestEvent().locals.session?.id ?? null;
+
+/** Every login method (sign-in link, passkey) ends here once the user is identified. */
+export async function startLogin(userId: string) {
+	const token = newToken();
+	const expiresAt = new Date(Date.now() + SESSION_TTL);
+	await db
+		.insert(session)
+		.values({ id: hashToken(token), userId, expiresAt, verifiedAt: new Date() });
+	setCookie(token, expiresAt);
 }
 
-export async function validateSessionToken(token: string): Promise<User | null> {
+/** Resolves the session cookie. Extends sessions that are past half their life. */
+export async function validateSession(
+	token: string | undefined
+): Promise<{ session: CurrentSession; user: User } | null> {
+	if (!token) return null;
+	const id = hashToken(token);
 	const [row] = await db
-		.select({ user })
+		.select({ expiresAt: session.expiresAt, verifiedAt: session.verifiedAt, user })
 		.from(session)
-		.innerJoin(user, eq(session.userId, user.id))
-		.where(and(eq(session.id, hashToken(token)), gt(session.expiresAt, new Date())));
+		.innerJoin(user, eq(user.id, session.userId))
+		.where(eq(session.id, id));
+
 	if (!row || row.user.disabled) return null;
-	return row.user;
+	if (row.expiresAt.getTime() < Date.now()) {
+		await db.delete(session).where(eq(session.id, id));
+		return null;
+	}
+	// sliding expiration (the cookie too, or it still ends after the first ttl)
+	if (row.expiresAt.getTime() - Date.now() < SESSION_TTL / 2) {
+		const expiresAt = new Date(Date.now() + SESSION_TTL);
+		await db.update(session).set({ expiresAt }).where(eq(session.id, id));
+		setCookie(token, expiresAt);
+	}
+	return { session: { id, verifiedAt: row.verifiedAt }, user: row.user };
 }
 
 export async function deleteExpiredSessions() {
 	await db.delete(session).where(lt(session.expiresAt, new Date()));
 }
 
-export async function deleteUserSessions(userId: string) {
-	await db.delete(session).where(eq(session.userId, userId));
+export async function destroySession() {
+	const id = currentSessionId();
+	if (id) await db.delete(session).where(eq(session.id, id));
+	getRequestEvent().cookies.delete(SESSION_COOKIE, { path: '/' });
 }
+
+/** Logs the user out on every device, except the session `keepId`. */
+export async function endSessions(userId: string, keepId = '') {
+	await db.delete(session).where(and(eq(session.userId, userId), ne(session.id, keepId)));
+}
+
+/** True when the user signed in or confirmed it's them within the last few minutes. */
+export function isRecentlyVerified() {
+	const verifiedAt = getRequestEvent().locals.session?.verifiedAt;
+	return !!verifiedAt && Date.now() - verifiedAt.getTime() < VERIFIED_MS;
+}
+
+/** For security changes: 403 `confirm-required` until the user confirms it's them. */
+export function requireRecentlyVerified() {
+	if (!isRecentlyVerified()) error(403, 'confirm-required');
+}
+
+/** After "confirm it's you" (passkey or emailed code). */
+export async function markVerified() {
+	const current = getRequestEvent().locals.session;
+	if (!current) return;
+	current.verifiedAt = new Date();
+	await db
+		.update(session)
+		.set({ verifiedAt: current.verifiedAt })
+		.where(eq(session.id, current.id));
+}
+
+// --- guards -----------------------------------------------------------------
 
 /** Use in query/form functions: redirects to /login if not logged in. */
 export function requireUser(): User {
@@ -122,6 +169,17 @@ export function requireAdmin(): User {
 	if (locals.user.role !== 'admin') error(403, 'Administrators only');
 	return locals.user;
 }
+
+/**
+ * Changes the signed-in user, in the database and in `locals.user`, so queries refreshed in the
+ * same request (e.g. `getMe`) see the change.
+ */
+export async function updateCurrentUser(u: User, changes: Partial<User>) {
+	await db.update(user).set(changes).where(eq(user.id, u.id));
+	Object.assign(u, changes);
+}
+
+// --- for the browser --------------------------------------------------------
 
 /** Notification channel as sent to the browser – secrets are replaced by a flag. */
 export type PublicNotificationChannel =

@@ -38,11 +38,10 @@ const createdAt = () =>
 
 export const user = sqliteTable('user', {
 	id: id(),
-	/** login, stored lowercased */
+	/** login, stored lowercased; sign-in links and confirmation codes go here */
 	email: text('email').notNull().unique(),
 	/** optional display name, see #lib/format displayName */
 	username: text('username').unique(),
-	passwordHash: text('password_hash').notNull(),
 	role: text('role', { enum: ['admin', 'user'] })
 		.notNull()
 		.default('user'),
@@ -72,8 +71,57 @@ export const session = sqliteTable('session', {
 	userId: text('user_id')
 		.notNull()
 		.references(() => user.id, { onDelete: 'cascade' }),
-	expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull()
+	expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull(),
+	/** last sign-in or "confirm it's you" (null for sessions from older versions) */
+	verifiedAt: integer('verified_at', { mode: 'timestamp' })
 });
+
+/** A sign-in link that was sent out; the id is the SHA-256 of its token. Works once. */
+export const loginToken = sqliteTable(
+	'login_token',
+	{
+		id: text('id').primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		/** where to go after signing in */
+		next: text('next').notNull().default('/'),
+		expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull()
+	},
+	(t) => [index('login_token_user').on(t.userId)]
+);
+
+/** A WebAuthn credential (its id is the row's `key`); the public key is base64url. */
+export type PasskeyData = {
+	publicKey: string;
+	/** signature counter, 0 for most synced passkeys */
+	counter: number;
+	transports?: string[];
+	/** synced to other devices (e.g. iCloud Keychain, Google Password Manager) */
+	backedUp: boolean;
+	name: string;
+};
+
+/** Login credentials (passkeys). */
+export const credential = sqliteTable(
+	'credential',
+	{
+		id: id(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		type: text('type', { enum: ['passkey'] }).notNull(),
+		/** what a sign-in looks the credential up by, unique per type (passkey: the WebAuthn credential id) */
+		key: text('key').notNull(),
+		data: text('data', { mode: 'json' }).$type<PasskeyData>().notNull(),
+		createdAt: createdAt(),
+		lastUsedAt: integer('last_used_at', { mode: 'timestamp' })
+	},
+	(t) => [
+		index('credential_user_type').on(t.userId, t.type),
+		uniqueIndex('credential_type_key').on(t.type, t.key)
+	]
+);
 
 /**
  * A credential that grants access to exactly one repository. What it consists of depends on

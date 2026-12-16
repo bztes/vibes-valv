@@ -4,29 +4,32 @@
 		Badge,
 		Button,
 		Card,
+		Dialog,
 		Field,
 		Icon,
 		Input,
 		PageHeader
 	} from '#lib/components/ui/index.js';
 	import NotificationChannelDialog from '#lib/components/NotificationChannelDialog.svelte';
+	import ConfirmIdentity from '#lib/components/ConfirmIdentity.svelte';
+	import PasskeysCard from '#lib/components/PasskeysCard.svelte';
 	import { getMe } from '#lib/api/auth.remote.js';
 	import {
-		changePassword,
 		deleteNotificationChannel,
 		sendTestNotification,
 		updateProfile
 	} from '#lib/api/account.remote.js';
 	import { channelTypes, levelInfo, notificationLevels } from '#lib/notifications.js';
+	import { remoteMessage } from '#lib/remote-error.js';
 	import type { PublicNotificationChannel } from '#lib/server/auth.js';
 
 	const me = $derived((await getMe())!);
 	const channels = $derived(me.notifications.channels);
 	const e = updateProfile.fields;
-	const p = changePassword.fields;
 
-	const errorMessage = (err: unknown, fallback: string) =>
-		(err as { body?: { message?: string } })?.body?.message ?? fallback;
+	/** a new email needs "confirm it's you" first, then the form is sent again */
+	let profileForm = $state<HTMLFormElement>();
+	let confirming = $state(false);
 
 	// dialog: a fresh key per opening so the add form starts blank
 	let dialogOpen = $state(false);
@@ -54,7 +57,7 @@
 				? { id: c.id, tone: 'success', text: 'Test message sent.' }
 				: { id: c.id, tone: 'danger', text: r.error ?? 'Sending failed' };
 		} catch (err) {
-			feedback = { id: c.id, tone: 'danger', text: errorMessage(err, 'Sending failed') };
+			feedback = { id: c.id, tone: 'danger', text: remoteMessage(err) ?? 'Sending failed' };
 		} finally {
 			busy = null;
 		}
@@ -70,7 +73,7 @@
 			await deleteNotificationChannel(c.id);
 			confirmRemove = null;
 		} catch (err) {
-			feedback = { id: c.id, tone: 'danger', text: errorMessage(err, 'Removing failed') };
+			feedback = { id: c.id, tone: 'danger', text: remoteMessage(err) ?? 'Removing failed' };
 		} finally {
 			busy = null;
 		}
@@ -178,17 +181,26 @@
 		{/if}
 	</Card>
 
-	<Card title="Profile">
-		<form {...updateProfile} class="flex flex-col gap-4">
+	<Card title="Profile" class="self-start">
+		<form
+			bind:this={profileForm}
+			{...updateProfile.enhance(async ({ submit }) => {
+				if ((await submit()) && updateProfile.result?.confirm) confirming = true;
+			})}
+			class="flex flex-col gap-4"
+		>
 			{#if updateProfile.result?.saved && !updateProfile.pending}
-				<Alert tone="success">Saved.</Alert>
+				<Alert tone="success">
+					Saved.{#if updateProfile.result.emailChanged}
+						You were signed out on your other devices.{/if}
+				</Alert>
 			{/if}
 			<Field
 				label="Email address"
-				hint="Used to log in and as default for new email notifications."
+				hint="You sign in with it; sign-in links go here. Also the default for new email notifications."
 				issues={e.email.issues()}
 			>
-				<Input {...e.email.as('email', me.email)} autocomplete="username" required />
+				<Input {...e.email.as('email', me.email)} autocomplete="email" required />
 			</Field>
 			<Field
 				label="Username (optional)"
@@ -201,29 +213,18 @@
 		</form>
 	</Card>
 
-	<Card title="Change password">
-		<form
-			{...changePassword.enhance(async ({ element, submit }) => {
-				if (await submit()) element.reset();
-			})}
-			class="flex flex-col gap-4"
-		>
-			{#if changePassword.result?.saved && !changePassword.pending}
-				<Alert tone="success">Password changed.</Alert>
-			{/if}
-			<Field label="Current password" issues={p._current.issues()}>
-				<Input {...p._current.as('password')} autocomplete="current-password" required />
-			</Field>
-			<Field label="New password" issues={p._password.issues()}>
-				<Input {...p._password.as('password')} autocomplete="new-password" required />
-			</Field>
-			<Field label="Repeat new password" issues={p._passwordConfirm.issues()}>
-				<Input {...p._passwordConfirm.as('password')} autocomplete="new-password" required />
-			</Field>
-			<Button class="self-start" disabled={!!changePassword.pending}>Change password</Button>
-		</form>
-	</Card>
+	<PasskeysCard class="self-start" />
 </div>
+
+<Dialog bind:open={confirming} title="Confirm it’s you">
+	<ConfirmIdentity
+		onconfirmed={() => {
+			confirming = false;
+			profileForm?.requestSubmit();
+		}}
+		oncancel={() => (confirming = false)}
+	/>
+</Dialog>
 
 {#key dialogKey}
 	<NotificationChannelDialog

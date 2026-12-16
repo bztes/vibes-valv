@@ -17,15 +17,19 @@ Download [compose.yaml](compose.yaml) and [.env.example](.env.example) as `.env`
 docker compose up -d
 ```
 
-- Web interface: <http://localhost:3000>, create the first account here
+- Web interface: open `ORIGIN` and create the first account (the administrator) there
 - Borg: SSH on port `2222`
 - restic: `/restic/` on the web interface port
 
 Put the web interface behind a reverse proxy with TLS that passes the original `Host` header and allows large uploads (nginx: `proxy_set_header Host $host;` and `client_max_body_size 0;`).
 
-Without a reverse proxy, set `ORIGIN` in `.env`, otherwise logins and all other forms are rejected with `403`.
+Valv only works under `ORIGIN`: sign-in links, notification links and repository URLs point to it, and forms sent from any other URL are rejected with `403`. If the SSH port differs from `2222`, change it under **Settings**.
 
-Under **Settings**, set the public URL of the web interface (**Auto** takes the current address); it is used for notification links and repository URLs. If the SSH port differs from `2222`, change it there too.
+## Signing in
+
+There are no passwords. Sign in with a passkey (add one under **Account**; needs https or `localhost`) or with a sign-in link sent by email. Set up the mail server under **Settings → Email (SMTP)**; it also sends email notifications. Without one, sign-in links and confirmation codes are written to the log instead: `docker compose logs valv`.
+
+Changing your email or adding and removing passkeys asks you to confirm it's you first, with a passkey or a code sent by email. An administrator can change a user's email, send them a sign-in link, or remove their passkeys when a device is lost.
 
 ## Connecting a client
 

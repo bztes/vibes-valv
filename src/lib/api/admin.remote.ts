@@ -1,23 +1,31 @@
 import { error, invalid, redirect } from '@sveltejs/kit';
-import { form, query } from '$app/server';
+import { command, form, query } from '$app/server';
 import * as v from 'valibot';
 import { asc, count, eq, sql, sum } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { accessKey, repo, user } from '#lib/server/db/schema.js';
+import { findTakenIdentity, requireAdmin } from '#lib/server/auth.js';
 import {
-	deleteUserSessions,
-	findTakenIdentity,
-	hashPassword,
-	requireAdmin
-} from '#lib/server/auth.js';
+	sendLoginLink,
+	setUserEmail,
+	signOutEverywhere,
+	tooManyLinks
+} from '#lib/server/login-link.js';
+import { passkeyCounts, removeAllPasskeys } from '#lib/server/passkey.js';
+import { smtpError, smtpTransport } from '#lib/server/mail.js';
 import { repoDir } from '#lib/server/paths.js';
 import { diskActivity, diskUsage } from '#lib/server/disk.js';
 import { syncAccess } from '#lib/server/backends/index.js';
 import { deleteRepo, toRepoView } from '#lib/server/repos.js';
 import { rescheduleScanner } from '#lib/server/scanner.js';
 import { openConnectionCounts, recentActivity } from '#lib/server/connections.js';
-import { getSettings, updateSettings } from '#lib/server/settings.js';
-import { email, optionalUsername, password } from '#lib/schemas.js';
+import {
+	getSetting,
+	getSettings,
+	updateSettings,
+	type SmtpSettings
+} from '#lib/server/settings.js';
+import { email, hostName, optionalUsername, portNumber } from '#lib/schemas.js';
 import { displayName, gbToBytes } from '#lib/format.js';
 import { permissionKeys, sanitizePermissions } from '#lib/permissions.js';
 import { initialNotifications } from '#lib/server/notify.js';
@@ -29,18 +37,23 @@ const permissions = v.optional(v.array(v.picklist(permissionKeys)), []);
 
 export const getUsers = query(async () => {
 	requireAdmin();
-	const users = await db.select().from(user).orderBy(asc(userSortKey));
-	const repoStats = await db
-		.select({ userId: repo.userId, repos: count(), size: sum(repo.sizeBytes) })
-		.from(repo)
-		.groupBy(repo.userId);
-	const keyStats = await db
-		.select({ userId: accessKey.userId, keys: count() })
-		.from(accessKey)
-		.groupBy(accessKey.userId);
+	const [users, repoStats, keyStats, passkeys] = await Promise.all([
+		db.select().from(user).orderBy(asc(userSortKey)),
+		db
+			.select({ userId: repo.userId, repos: count(), size: sum(repo.sizeBytes) })
+			.from(repo)
+			.groupBy(repo.userId),
+		db
+			.select({ userId: accessKey.userId, keys: count() })
+			.from(accessKey)
+			.groupBy(accessKey.userId),
+		passkeyCounts()
+	]);
+	const reposOf = new Map(repoStats.map((s) => [s.userId, s]));
+	const keysOf = new Map(keyStats.map((s) => [s.userId, s.keys]));
 
 	return users.map((u) => {
-		const r = repoStats.find((s) => s.userId === u.id);
+		const r = reposOf.get(u.id);
 		return {
 			id: u.id,
 			username: u.username,
@@ -53,7 +66,8 @@ export const getUsers = query(async () => {
 			createdAt: u.createdAt,
 			repos: r?.repos ?? 0,
 			sizeBytes: Number(r?.size ?? 0),
-			keys: keyStats.find((s) => s.userId === u.id)?.keys ?? 0
+			keys: keysOf.get(u.id) ?? 0,
+			passkeys: passkeys.get(u.id) ?? 0
 		};
 	});
 });
@@ -64,11 +78,11 @@ export const getUser = query(v.string(), async (id) => {
 	return u;
 });
 
+/** Adds an account and sends it a sign-in link; afterwards they add a passkey. */
 export const createUser = form(
 	v.object({
 		email,
 		username: optionalUsername,
-		_password: password,
 		role: v.picklist(['user', 'admin']),
 		permissions
 	}),
@@ -85,14 +99,20 @@ export const createUser = form(
 				email: data.email,
 				username,
 				notifications: initialNotifications(data.email),
-				passwordHash: await hashPassword(data._password),
 				role: data.role,
 				permissions: data.permissions
 			})
 			.returning({ id: user.id });
-		redirect(303, `/admin/users/${created.id}`);
+		const { via } = await sendLoginLink(data.email, '/account');
+		redirect(303, `/admin/users/${created.id}?invited=${via ?? 'email'}`);
 	}
 );
+
+async function userOr404(id: string) {
+	const [found] = await db.select().from(user).where(eq(user.id, id));
+	if (!found) error(404, 'User not found');
+	return found;
+}
 
 async function adminCount() {
 	const [{ n }] = await db.select({ n: count() }).from(user).where(eq(user.role, 'admin'));
@@ -109,8 +129,7 @@ export const updateUser = form(
 	}),
 	async ({ id, role, disabled, permissions, storageLimitGb }) => {
 		const me = requireAdmin();
-		const [target] = await db.select().from(user).where(eq(user.id, id));
-		if (!target) error(404, 'User not found');
+		const target = await userOr404(id);
 
 		if (target.id === me.id && (role !== 'admin' || disabled)) {
 			invalid('You cannot remove your own admin rights or disable yourself');
@@ -134,7 +153,7 @@ export const updateUser = form(
 						: target.alerts.filter((a) => a !== 'storage')
 			})
 			.where(eq(user.id, id));
-		if (disabled) await deleteUserSessions(id);
+		if (disabled) await signOutEverywhere(id);
 		// the backends enforce both
 		if (disabled !== target.disabled || storageLimit !== target.storageLimit) await syncAccess();
 		void getUser(id).refresh();
@@ -142,25 +161,43 @@ export const updateUser = form(
 	}
 );
 
-export const resetPassword = form(
-	v.object({ id: v.string(), _password: password }),
-	async ({ id, _password }) => {
-		requireAdmin();
-		await db
-			.update(user)
-			.set({ passwordHash: await hashPassword(_password) })
-			.where(eq(user.id, id));
-		await deleteUserSessions(id);
-		return { saved: true };
-	}
-);
+/** Where a user's sign-in links go. Signs them out everywhere and tells the old address. */
+export const setEmail = form(v.object({ id: v.string(), email }), async ({ id, email }, issue) => {
+	const me = requireAdmin();
+	if (id === me.id) invalid('Change your own email under Account');
+	const old = await userOr404(id);
+	if (old.email === email) return { saved: true };
+	const taken = await findTakenIdentity({ email, username: null }, id);
+	if (taken.email) invalid(issue.email('An account with this email already exists'));
+	await setUserEmail(old, email);
+	void getUser(id).refresh();
+	return { saved: true };
+});
+
+/** For users who lost their devices: removes all their passkeys and signs them out. */
+export const resetSignIn = form(v.object({ id: v.string() }), async ({ id }) => {
+	const me = requireAdmin();
+	if (id === me.id) invalid('Remove your own passkeys under Account');
+	await Promise.all([removeAllPasskeys(id), signOutEverywhere(id)]);
+	void getUser(id).refresh();
+	return { saved: true };
+});
+
+/** Sends the user a sign-in link (e.g. after their account was created). */
+export const sendUserLoginLink = form(v.object({ id: v.string() }), async ({ id }) => {
+	requireAdmin();
+	const target = await userOr404(id);
+	if (target.disabled) invalid('This account is disabled');
+	const { wait, via } = await sendLoginLink(target.email, '/account');
+	if (wait > 0) invalid(tooManyLinks(wait));
+	return { via };
+});
 
 export const deleteUser = form(
 	v.object({ id: v.string(), confirmName: v.string(), deleteData: v.optional(v.boolean(), false) }),
 	async ({ id, confirmName, deleteData }, issue) => {
 		const me = requireAdmin();
-		const [target] = await db.select().from(user).where(eq(user.id, id));
-		if (!target) error(404, 'User not found');
+		const target = await userOr404(id);
 		if (target.id === me.id) invalid('You cannot delete yourself');
 		if (confirmName.trim().toLowerCase() !== displayName(target))
 			invalid(issue.confirmName('Name does not match'));
@@ -201,12 +238,10 @@ export const getAllRepos = query(async () => {
 
 export const getAdminSettings = query(async () => {
 	requireAdmin();
-	const s = await getSettings();
-	return {
-		...s,
-		smtpPassword: '',
-		smtpPasswordSet: s.smtpPassword !== ''
-	};
+	// the mail server (with its password) has its own query: getSmtp
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	const { smtp, ...rest } = await getSettings();
+	return rest;
 });
 
 /** Polled by the settings page; cheap, the activity monitor keeps its data in memory. */
@@ -219,16 +254,7 @@ export const updateGeneralSettings = form(
 	v.object({
 		signupEnabled: v.optional(v.boolean(), false),
 		defaultPermissions: permissions,
-		scanIntervalMinutes: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(1440)),
-		publicUrl: v.pipe(
-			v.optional(v.string(), ''),
-			v.trim(),
-			v.check(
-				(u) => u === '' || /^https?:\/\/[^/]/.test(u),
-				'Must start with https:// (or http://)'
-			),
-			v.transform((u) => u.replace(/\/+$/, ''))
-		)
+		scanIntervalMinutes: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(1440))
 	}),
 	async (data) => {
 		requireAdmin();
@@ -241,7 +267,7 @@ export const updateGeneralSettings = form(
 
 export const updateBorgSettings = form(
 	v.object({
-		sshPort: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(65535))
+		sshPort: portNumber
 	}),
 	async (data) => {
 		requireAdmin();
@@ -251,20 +277,47 @@ export const updateBorgSettings = form(
 	}
 );
 
-export const updateSmtpSettings = form(
-	v.object({
-		smtpHost: v.pipe(v.optional(v.string(), ''), v.trim()),
-		smtpPort: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(65535)),
-		smtpSecure: v.optional(v.boolean(), false),
-		smtpUser: v.pipe(v.optional(v.string(), ''), v.trim()),
-		_smtpPassword: v.optional(v.string(), ''),
-		smtpFrom: v.pipe(v.optional(v.string(), ''), v.trim())
-	}),
-	async ({ _smtpPassword, ...data }) => {
-		requireAdmin();
-		// an empty password field keeps the stored password
-		await updateSettings(_smtpPassword ? { ...data, smtpPassword: _smtpPassword } : data);
-		void getAdminSettings().refresh();
-		return { saved: true };
+const MASK = '••••••••';
+
+/** The mail server; the password never leaves the server, a placeholder stands in for it. */
+export const getSmtp = query(async () => {
+	requireAdmin();
+	const smtp = await getSetting('smtp');
+	return smtp && { ...smtp, password: smtp.password ? MASK : '' };
+});
+
+const smtpSchema = v.object({
+	host: hostName,
+	port: portNumber,
+	secure: v.boolean(),
+	username: v.pipe(v.optional(v.string(), ''), v.trim()),
+	password: v.optional(v.string(), ''),
+	from: v.pipe(v.string(), v.trim(), v.nonEmpty('Enter the sender address'))
+});
+
+/** Keeps the stored password when the placeholder is sent back. */
+async function toSmtpSettings(input: v.InferOutput<typeof smtpSchema>): Promise<SmtpSettings> {
+	const password =
+		input.password === MASK ? ((await getSetting('smtp'))?.password ?? '') : input.password;
+	return { ...input, password };
+}
+
+/** `null` removes the mail server: sign-in links and codes go to the log again. */
+export const saveSmtp = command(v.nullable(smtpSchema), async (input) => {
+	requireAdmin();
+	await updateSettings({ smtp: input && (await toSmtpSettings(input)) });
+	void getSmtp().refresh();
+});
+
+/** Connects and logs in, without sending anything. */
+export const verifySmtp = command(smtpSchema, async (input) => {
+	requireAdmin();
+	const transport = smtpTransport(await toSmtpSettings(input));
+	try {
+		await transport.verify();
+	} catch (e) {
+		error(400, smtpError(e));
+	} finally {
+		transport.close();
 	}
-);
+});

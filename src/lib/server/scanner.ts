@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { backendOf, syncAccess } from './backends/index.js';
 import { deleteExpiredSessions } from './auth.js';
+import { deleteExpiredLoginLinks } from './login-link.js';
 import { db } from './db/index.js';
 import { repo, user, type Repo, type RepoAlert, type User } from './db/schema.js';
 import { notifyUser } from './notify.js';
@@ -176,7 +177,7 @@ export function scanAll() {
 			for (const userId of new Set(rows.map((row) => row.user.id))) {
 				await evaluateStorageLimit(userId);
 			}
-			await deleteExpiredSessions();
+			await Promise.all([deleteExpiredSessions(), deleteExpiredLoginLinks()]);
 		} catch (e) {
 			console.error('[scanner] scan failed', e);
 		} finally {

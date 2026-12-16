@@ -1,7 +1,8 @@
 import * as v from 'valibot';
 import { repoTypes } from './repo-types.js';
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** user@host; the host may lack a TLD (e.g. admin@localhost) */
+const emailPattern = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*$/;
 
 /** the login, stored lowercased */
 export const email = v.pipe(
@@ -23,8 +24,6 @@ export const optionalUsername = v.pipe(
 		'2–32 characters: lowercase letters, digits, "-" and "_" (not at the start)'
 	)
 );
-
-export const password = v.pipe(v.string(), v.minLength(8, 'At least 8 characters'));
 
 export const optionalEmail = v.pipe(
 	v.optional(v.string(), ''),
@@ -65,26 +64,25 @@ export const createRepoSchema = v.object({
 	...repoSettings
 });
 
-export const loginSchema = v.object({
-	email: v.pipe(v.string(), v.trim(), v.toLowerCase(), v.nonEmpty('Email is required')),
-	_password: v.pipe(v.string(), v.nonEmpty('Password is required'))
+export const signupSchema = v.object({
+	email,
+	username: optionalUsername,
+	/** where to go after signing in */
+	to: v.optional(v.string())
 });
 
-export const signupSchema = v.pipe(
-	v.object({
-		email,
-		username: optionalUsername,
-		_password: password,
-		_passwordConfirm: v.string()
-	}),
-	v.forward(
-		v.partialCheck(
-			[['_password'], ['_passwordConfirm']],
-			(d) => d._password === d._passwordConfirm,
-			'Passwords do not match'
-		),
-		['_passwordConfirm']
-	)
+export const hostName = v.pipe(
+	v.string(),
+	v.trim(),
+	v.toLowerCase(),
+	v.regex(/^[a-z0-9.-]+$/, 'Enter a host name like smtp.example.com')
+);
+
+export const portNumber = v.pipe(
+	v.number('Enter a port'),
+	v.integer(),
+	v.minValue(1),
+	v.maxValue(65535)
 );
 
 /** per-key options, applied in addition to the repository's */

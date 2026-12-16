@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { link, mkdir, open, readdir, stat, unlink } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join } from 'node:path';
+import { ADDRESS_HEADER } from '$app/env/private';
 import { eq } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { accessKey, repo, user, type AccessKey, type Repo, type User } from '../../db/schema.js';
@@ -168,12 +169,11 @@ async function authenticate(req: IncomingMessage, repoId: string): Promise<Conte
 
 /** like adapter-node's getClientAddress: ADDRESS_HEADER if configured, else the peer address */
 function clientAddress(req: IncomingMessage) {
-	const header = process.env.ADDRESS_HEADER?.toLowerCase();
-	if (header) {
-		const value = req.headers[header];
+	if (ADDRESS_HEADER) {
+		const value = req.headers[ADDRESS_HEADER];
 		const v = Array.isArray(value) ? value.join(',') : value;
 		// x-forwarded-for lists every hop; the last entry was added by the nearest proxy
-		const address = header === 'x-forwarded-for' ? v?.split(',').at(-1)?.trim() : v?.trim();
+		const address = ADDRESS_HEADER === 'x-forwarded-for' ? v?.split(',').at(-1)?.trim() : v?.trim();
 		return address || null;
 	}
 	return req.socket.remoteAddress?.replace(/^::ffff:/, '') || null;

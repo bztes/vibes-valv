@@ -15,16 +15,15 @@
 		getAdminSettings,
 		getRepoDisk,
 		updateBorgSettings,
-		updateGeneralSettings,
-		updateSmtpSettings
+		updateGeneralSettings
 	} from '#lib/api/admin.remote.js';
+	import SmtpCard from '#lib/components/SmtpCard.svelte';
 	import { formatBytes, formatDateTime, formatRelative, formatSpan } from '#lib/format.js';
 	import { PERMISSIONS, permissionKeys } from '#lib/permissions.js';
 
 	const s = $derived(await getAdminSettings());
 	const g = updateGeneralSettings.fields;
 	const b = updateBorgSettings.fields;
-	const m = updateSmtpSettings.fields;
 
 	const disk = $derived(await getRepoDisk());
 	const activity = $derived(disk.activity);
@@ -78,24 +77,6 @@
 				issues={g.scanIntervalMinutes.issues()}
 			>
 				<Input {...g.scanIntervalMinutes.as('number', s.scanIntervalMinutes)} min="1" required />
-			</Field>
-
-			<Field
-				label="Public URL of the web UI"
-				hint="Linked in notifications and the base of repository URLs, e.g. https://backup.example.com. If empty, the address the page is opened with is used and notifications contain no link."
-				issues={g.publicUrl.issues()}
-			>
-				<div class="flex gap-2">
-					<Input {...g.publicUrl.as('url', s.publicUrl)} placeholder="https://backup.example.com" />
-					<Button
-						type="button"
-						variant="secondary"
-						onclick={() => g.publicUrl.set(location.origin)}
-						title="Use the address this page is opened with"
-					>
-						Auto
-					</Button>
-				</div>
 			</Field>
 
 			<Button disabled={!!updateGeneralSettings.pending}>Save</Button>
@@ -175,7 +156,7 @@
 
 		<Card
 			title="Borg"
-			description="SSH access for borg. The hostname is taken from the public URL of the web UI."
+			description="SSH access for borg. The hostname is taken from ORIGIN, the URL Valv is opened with."
 		>
 			<form {...updateBorgSettings} class="flex flex-col gap-4">
 				{#if updateBorgSettings.result?.saved && !updateBorgSettings.pending}
@@ -193,38 +174,6 @@
 			</form>
 		</Card>
 
-		<Card title="Email (SMTP)" description="For email notifications.">
-			<form {...updateSmtpSettings} class="flex flex-col gap-4">
-				{#if updateSmtpSettings.result?.saved && !updateSmtpSettings.pending}
-					<Alert tone="success">Saved.</Alert>
-				{/if}
-				<div class="grid gap-4 sm:grid-cols-3">
-					<Field label="Server" class="sm:col-span-2" issues={m.smtpHost.issues()}>
-						<Input {...m.smtpHost.as('text', s.smtpHost)} placeholder="smtp.example.com" />
-					</Field>
-					<Field label="Port" issues={m.smtpPort.issues()}>
-						<Input {...m.smtpPort.as('number', s.smtpPort)} required />
-					</Field>
-				</div>
-				<Checkbox
-					{...m.smtpSecure.as('checkbox', s.smtpSecure)}
-					label="Implicit TLS (port 465)"
-					hint="If unchecked, STARTTLS is used when the server supports it."
-				/>
-				<Field label="Username" issues={m.smtpUser.issues()}>
-					<Input {...m.smtpUser.as('text', s.smtpUser)} autocomplete="off" />
-				</Field>
-				<Field
-					label="Password"
-					hint={s.smtpPasswordSet ? 'Saved – leave empty to keep it' : undefined}
-				>
-					<Input {...m._smtpPassword.as('password')} autocomplete="new-password" />
-				</Field>
-				<Field label="Sender" issues={m.smtpFrom.issues()}>
-					<Input {...m.smtpFrom.as('text', s.smtpFrom)} placeholder="Valv <backup@example.com>" />
-				</Field>
-				<Button disabled={!!updateSmtpSettings.pending}>Save</Button>
-			</form>
-		</Card>
+		<SmtpCard />
 	</div>
 </div>

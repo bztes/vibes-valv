@@ -6,30 +6,41 @@ import { db } from '#lib/server/db/index.js';
 import { notificationLog, user, type NotificationChannel } from '#lib/server/db/schema.js';
 import { notificationLevels } from '#lib/notifications.js';
 import {
+	currentSessionId,
 	findTakenIdentity,
-	hashPassword,
+	isRecentlyVerified,
 	requireUser,
 	requireUserStrict,
-	verifyPassword
+	updateCurrentUser
 } from '#lib/server/auth.js';
+import { setUserEmail } from '#lib/server/login-link.js';
 import { notifyUser } from '#lib/server/notify.js';
-import { email, optionalEmail, optionalUsername, password } from '#lib/schemas.js';
+import { email, optionalEmail, optionalUsername } from '#lib/schemas.js';
 import { displayName } from '#lib/format.js';
 import { getMe } from './auth.remote.js';
 
+/**
+ * Email and username. A new email needs a recent sign-in or confirmation (code to the old address
+ * or a passkey), so a stolen session can't redirect the sign-in links.
+ */
 export const updateProfile = form(
 	v.object({ email, username: optionalUsername }),
-	async ({ email, username }, issue) => {
+	async ({ email, username: name }, issue) => {
 		const u = requireUser();
-		const taken = await findTakenIdentity({ email, username: username || null }, u.id);
+		const username = name || null;
+		const taken = await findTakenIdentity({ email, username }, u.id);
 		if (taken.email) invalid(issue.email('An account with this email already exists'));
 		if (taken.username) invalid(issue.username('Username is already taken'));
-		await db
-			.update(user)
-			.set({ email, username: username || null })
-			.where(eq(user.id, u.id));
+		const emailChanged = email !== u.email;
+		if (emailChanged && !isRecentlyVerified()) return { confirm: true };
+
+		if (username !== u.username) await updateCurrentUser(u, { username });
+		if (emailChanged) {
+			await setUserEmail(u, email, currentSessionId() ?? '');
+			u.email = email; // setUserEmail wrote it; for getMe below
+		}
 		void getMe().refresh();
-		return { saved: true };
+		return { saved: true, emailChanged };
 	}
 );
 
@@ -75,10 +86,7 @@ export const saveNotificationChannel = form(
 		if (index === -1) channels.push(channel);
 		else channels[index] = channel;
 
-		await db
-			.update(user)
-			.set({ notifications: { ...u.notifications, channels } })
-			.where(eq(user.id, u.id));
+		await updateCurrentUser(u, { notifications: { ...u.notifications, channels } });
 		void getMe().refresh();
 		return { saved: true, id };
 	}
@@ -87,37 +95,9 @@ export const saveNotificationChannel = form(
 export const deleteNotificationChannel = command(v.string(), async (id) => {
 	const u = requireUserStrict();
 	const channels = (u.notifications.channels ?? []).filter((c) => c.id !== id);
-	await db
-		.update(user)
-		.set({ notifications: { ...u.notifications, channels } })
-		.where(eq(user.id, u.id));
+	await updateCurrentUser(u, { notifications: { ...u.notifications, channels } });
 	void getMe().refresh();
 });
-
-export const changePassword = form(
-	v.pipe(
-		v.object({ _current: v.string(), _password: password, _passwordConfirm: v.string() }),
-		v.forward(
-			v.partialCheck(
-				[['_password'], ['_passwordConfirm']],
-				(d) => d._password === d._passwordConfirm,
-				'Passwords do not match'
-			),
-			['_passwordConfirm']
-		)
-	),
-	async ({ _current, _password }, issue) => {
-		const u = requireUser();
-		if (!(await verifyPassword(_current, u.passwordHash))) {
-			invalid(issue._current('Current password is incorrect'));
-		}
-		await db
-			.update(user)
-			.set({ passwordHash: await hashPassword(_password) })
-			.where(eq(user.id, u.id));
-		return { saved: true };
-	}
-);
 
 /** Sends a test message over all channels, or only the given one. */
 export const sendTestNotification = command(v.optional(v.string()), async (channelId) => {

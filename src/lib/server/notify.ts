@@ -1,4 +1,3 @@
-import nodemailer from 'nodemailer';
 import { db } from './db/index.js';
 import {
 	notificationLog,
@@ -7,7 +6,8 @@ import {
 	type User
 } from './db/schema.js';
 import { notificationLevels, type NotificationLevel } from '#lib/notifications.js';
-import { getSettings } from './settings.js';
+import { sendMail } from './mail.js';
+import { appOrigin } from './origin.js';
 
 export interface Notification {
 	kind: 'stale' | 'recovered' | 'quota' | 'test';
@@ -23,23 +23,8 @@ const levelOf: Record<Exclude<Notification['kind'], 'test'>, NotificationLevel> 
 	recovered: 'success'
 };
 
-async function sendMail(to: string, n: Notification) {
-	const s = await getSettings();
-	if (!s.smtpHost) throw new Error('SMTP is not configured');
-	const transport = nodemailer.createTransport({
-		host: s.smtpHost,
-		port: s.smtpPort,
-		secure: s.smtpSecure,
-		auth: s.smtpUser ? { user: s.smtpUser, pass: s.smtpPassword } : undefined
-	});
-	const link = s.publicUrl ? `\n\n${s.publicUrl}` : '';
-	await transport.sendMail({
-		from: s.smtpFrom || s.smtpUser,
-		to,
-		subject: `[Valv] ${n.title}`,
-		text: n.message + link
-	});
-}
+const sendEmail = (to: string, n: Notification) =>
+	sendMail(to, n.title, `${n.message}\n\n${appOrigin()}`);
 
 /** Publishes to an ntfy topic URL (e.g. https://ntfy.sh/my-topic), optionally with an access token. */
 async function sendNtfy(url: string, token: string | null | undefined, n: Notification) {
@@ -53,8 +38,7 @@ async function sendNtfy(url: string, token: string | null | undefined, n: Notifi
 		Tags: n.kind === 'recovered' ? 'white_check_mark' : n.kind === 'test' ? 'bell' : 'warning'
 	};
 	if (token) headers.Authorization = `Bearer ${token}`;
-	const s = await getSettings();
-	if (s.publicUrl) headers.Click = s.publicUrl;
+	headers.Click = appOrigin();
 	const res = await fetch(url, {
 		method: 'POST',
 		headers,
@@ -70,7 +54,7 @@ export const channelLabel = (c: NotificationChannel) =>
 function send(c: NotificationChannel, n: Notification) {
 	switch (c.type) {
 		case 'email':
-			return sendMail(c.address, n);
+			return sendEmail(c.address, n);
 		case 'ntfy':
 			return sendNtfy(c.url, c.token, n);
 	}

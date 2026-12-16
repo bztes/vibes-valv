@@ -13,7 +13,7 @@
 	import { PERMISSIONS, permissionKeys } from '#lib/permissions.js';
 
 	const settings = $derived(await getAdminSettings());
-	const { email, username, _password, role, permissions } = createUser.fields;
+	const { email, username, role, permissions } = createUser.fields;
 	const back = { href: '/admin/users', label: 'Users' };
 </script>
 
@@ -31,14 +31,15 @@
 			{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
 		{/each}
 
-		<Field label="Email" hint="Used to log in" issues={email.issues()}>
+		<Field
+			label="Email"
+			hint="They sign in with it. A sign-in link is sent there right away; afterwards they can add a passkey."
+			issues={email.issues()}
+		>
 			<Input {...email.as('email')} autocomplete="off" required />
 		</Field>
 		<Field label="Username (optional)" issues={username.issues()}>
 			<Input {...username.as('text')} autocomplete="off" />
-		</Field>
-		<Field label="Password" issues={_password.issues()}>
-			<Input {..._password.as('password')} autocomplete="new-password" required />
 		</Field>
 		<Field label="Role">
 			<Select {...role.as('select', 'user')}>

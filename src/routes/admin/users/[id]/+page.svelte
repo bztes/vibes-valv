@@ -12,7 +12,15 @@
 		Progress,
 		Select
 	} from '#lib/components/ui/index.js';
-	import { deleteUser, getUser, resetPassword, updateUser } from '#lib/api/admin.remote.js';
+	import {
+		deleteUser,
+		getUser,
+		resetSignIn,
+		sendUserLoginLink,
+		setEmail,
+		updateUser
+	} from '#lib/api/admin.remote.js';
+	import { page } from '$app/state';
 	import { getMe } from '#lib/api/auth.remote.js';
 	import { PERMISSIONS, permissionKeys } from '#lib/permissions.js';
 	import { bytesToGb, formatBytes, formatDateTime } from '#lib/format.js';
@@ -24,9 +32,14 @@
 	const me = $derived(await getMe());
 	const isMe = $derived(u.id === me?.id);
 	const upd = $derived(updateUser.for(u.id));
-	const pw = $derived(resetPassword.for(u.id));
+	const mail = $derived(setEmail.for(u.id));
+	const link = $derived(sendUserLoginLink.for(u.id));
+	const reset = $derived(resetSignIn.for(u.id));
+	/** set after creating the user: how their first sign-in link went out */
+	const invited = $derived(page.url.searchParams.get('invited'));
 	const del = $derived(deleteUser.for(u.id));
 	const back = { href: '/admin/users', label: 'Users' };
+	const linkInLog = 'Valv can’t send email yet, so the sign-in link is in the server log.';
 </script>
 
 <svelte:head><title>{u.name} · Valv</title></svelte:head>
@@ -119,20 +132,74 @@
 			{/if}
 		</Card>
 
-		<Card title="Password" description="Setting a new password signs the user out everywhere.">
-			<form
-				{...pw.enhance(async ({ element, submit }) => {
-					if (await submit()) element.reset();
-				})}
-				class="flex flex-col gap-4"
-			>
-				<input {...pw.fields.id.as('hidden', u.id)} />
-				{#if pw.result?.saved && !pw.pending}<Alert tone="success">Password set.</Alert>{/if}
-				<Field label="New password" issues={pw.fields._password.issues()}>
-					<Input {...pw.fields._password.as('password')} autocomplete="new-password" />
-				</Field>
-				<Button variant="secondary" class="self-start" disabled={!!pw.pending}>Set password</Button>
-			</form>
+		<Card
+			title="Sign-in"
+			description="No passwords: {u.name} signs in with a passkey or a link sent to their email."
+		>
+			{#if invited}
+				<Alert tone="success" class="mb-4">
+					Account created. {invited === 'log'
+						? linkInLog
+						: 'A sign-in link was sent to their email.'}
+				</Alert>
+			{/if}
+			{#if isMe}
+				<p class="text-sm text-zinc-500 dark:text-zinc-400">
+					Manage your own email and passkeys under <a href="/account" class="underline">Account</a>.
+				</p>
+			{:else}
+				<div class="flex flex-col gap-5">
+					<form {...mail} class="flex flex-col gap-3">
+						<input {...mail.fields.id.as('hidden', u.id)} />
+						{#each mail.fields.allIssues() ?? [] as issue (issue.message)}
+							{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
+						{/each}
+						{#if mail.result?.saved && !mail.pending}<Alert tone="success">Saved.</Alert>{/if}
+						<Field
+							label="Email"
+							hint="Changing it signs them out everywhere; the old address is told."
+							issues={mail.fields.email.issues()}
+						>
+							<div class="flex gap-2">
+								<Input {...mail.fields.email.as('email', u.email)} autocomplete="off" required />
+								<Button variant="secondary" disabled={!!mail.pending}>Save</Button>
+							</div>
+						</Field>
+					</form>
+
+					<form {...link} class="flex flex-col gap-3">
+						<input {...link.fields.id.as('hidden', u.id)} />
+						{#each link.fields.allIssues() ?? [] as issue (issue.message)}
+							<Alert tone="danger">{issue.message}</Alert>
+						{/each}
+						{#if link.result && !link.pending}
+							<Alert tone="success">
+								{link.result.via === 'log' ? linkInLog : 'Sign-in link sent.'}
+							</Alert>
+						{/if}
+						<Button variant="secondary" class="self-start" disabled={!!link.pending}>
+							<Icon name="mail" class="size-4" />Send a sign-in link
+						</Button>
+					</form>
+
+					<form {...reset} class="flex flex-col gap-3">
+						<input {...reset.fields.id.as('hidden', u.id)} />
+						{#each reset.fields.allIssues() ?? [] as issue (issue.message)}
+							<Alert tone="danger">{issue.message}</Alert>
+						{/each}
+						{#if reset.result?.saved && !reset.pending}
+							<Alert tone="success">Passkeys removed, signed out everywhere.</Alert>
+						{/if}
+						<p class="text-sm text-zinc-500 dark:text-zinc-400">
+							{u.passkeys === 1 ? '1 passkey' : `${u.passkeys} passkeys`}. If a device was lost,
+							remove them all and sign {u.name} out everywhere; sign-in links still work.
+						</p>
+						<Button variant="secondary" class="self-start" disabled={!!reset.pending}>
+							<Icon name="fingerprint" class="size-4" />Remove passkeys and sign out
+						</Button>
+					</form>
+				</div>
+			{/if}
 		</Card>
 	</div>
 

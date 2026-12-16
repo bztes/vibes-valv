@@ -1,8 +1,18 @@
 import { eq } from 'drizzle-orm';
-import { getRequestEvent } from '$app/server';
 import { db } from './db/index.js';
 import { setting } from './db/schema.js';
 import { sanitizePermissions, type Permission } from '#lib/permissions.js';
+
+/** Mail server for notifications and Valv's own emails (sign-in links, confirmation codes). */
+export interface SmtpSettings {
+	host: string;
+	port: number;
+	/** TLS from the start (port 465); otherwise STARTTLS (port 587) */
+	secure: boolean;
+	username: string;
+	password: string;
+	from: string;
+}
 
 export interface Settings {
 	signupEnabled: boolean;
@@ -12,14 +22,8 @@ export interface Settings {
 	scanIntervalMinutes: number;
 	/** borg: public SSH port (host side of the container's port mapping); the host is the web UI's */
 	sshPort: number;
-	smtpHost: string;
-	smtpPort: number;
-	smtpSecure: boolean;
-	smtpUser: string;
-	smtpPassword: string;
-	smtpFrom: string;
-	/** public URL of the web UI: notification links and base of repository URLs (else the request's) */
-	publicUrl: string;
+	/** none: email notifications fail, sign-in links and confirmation codes go to the server log */
+	smtp: SmtpSettings | null;
 }
 
 export const defaults: Settings = {
@@ -27,13 +31,7 @@ export const defaults: Settings = {
 	defaultPermissions: ['repo:create'],
 	scanIntervalMinutes: 5,
 	sshPort: 2222,
-	smtpHost: '',
-	smtpPort: 587,
-	smtpSecure: false,
-	smtpUser: '',
-	smtpPassword: '',
-	smtpFrom: '',
-	publicUrl: ''
+	smtp: null
 };
 
 export async function getSettings(): Promise<Settings> {
@@ -55,20 +53,14 @@ export async function getSetting<K extends keyof Settings>(key: K): Promise<Sett
 export async function updateSettings(values: Partial<Settings>) {
 	for (const [key, value] of Object.entries(values)) {
 		if (value === undefined) continue;
+		if (value === null) {
+			await db.delete(setting).where(eq(setting.key, key));
+			continue;
+		}
 		const json = JSON.stringify(value);
 		await db
 			.insert(setting)
 			.values({ key, value: json })
 			.onConflictDoUpdate({ target: setting.key, set: { value: json } });
-	}
-}
-
-/** The configured public URL, else the origin SvelteKit derived for the current request. */
-export function publicBase(s: Settings) {
-	if (s.publicUrl) return s.publicUrl;
-	try {
-		return getRequestEvent().url.origin;
-	} catch {
-		return 'http://localhost:3000';
 	}
 }

@@ -5,7 +5,7 @@ pnpm install
 pnpm dev
 ```
 
-Local data is stored in `./data` (see `.env.example`). restic also works locally at `rest:http://localhost:5173/restic/<repo>/`; SSH for Borg is only available in the container.
+Local data is stored in `./data` (see `.env.example`). `ORIGIN` is optional for `pnpm dev`; without a mail server, sign-in links are printed to the terminal. restic also works locally at `rest:http://localhost:5173/restic/<repo>/`; SSH for Borg is only available in the container.
 
 To build and run the container from source:
 

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { dirSize, exists, newestMtime } from '../files.js';
 import type { RepoBackend } from '../types.js';
-import { publicBase } from '../../settings.js';
+import { appOrigin } from '../../origin.js';
 import { hostKeyFingerprints, parsePublicKey, repoRoot, syncAuthorizedKeys } from './ssh.js';
 import { listenForSessions } from './socket.js';
 
@@ -53,7 +53,7 @@ export const borg: RepoBackend = {
 	 */
 	connectionUrl(r, s) {
 		const port = s.sshPort === 22 ? '' : `:${s.sshPort}`;
-		return `ssh://${SSH_USER}@${new URL(publicBase(s)).hostname}${port}/./${relative(repoRoot(r.path), r.path)}`;
+		return `ssh://${SSH_USER}@${new URL(appOrigin()).hostname}${port}/./${relative(repoRoot(r.path), r.path)}`;
 	},
 
 	newKey({ publicKey }) {

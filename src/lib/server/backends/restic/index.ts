@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { dirSize, exists, newestMtime } from '../files.js';
 import type { RepoBackend } from '../types.js';
-import { publicBase } from '../../settings.js';
+import { appOrigin } from '../../origin.js';
 import { hashSecret, registerHandler, RESTIC_PREFIX } from './server.js';
 
 /**
@@ -31,9 +31,9 @@ export const restic: RepoBackend = {
 		};
 	},
 
-	/** Served by the web UI's own port, so the web UI's public URL is the base. */
-	connectionUrl(r, s) {
-		return `rest:${publicBase(s)}${RESTIC_PREFIX}${r.id}/`;
+	/** Served by the web UI's own port, so ORIGIN is the base. */
+	connectionUrl(r) {
+		return `rest:${appOrigin()}${RESTIC_PREFIX}${r.id}/`;
 	},
 
 	newKey() {
