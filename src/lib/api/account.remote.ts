@@ -6,15 +6,14 @@ import { db } from '#lib/server/db/index.js';
 import { notificationLog, user, type NotificationChannel } from '#lib/server/db/schema.js';
 import { notificationLevels } from '#lib/notifications.js';
 import {
-	currentSessionId,
+	auth,
 	findTakenIdentity,
-	isRecentlyVerified,
 	requireUser,
 	requireUserStrict,
 	updateCurrentUser
 } from '#lib/server/auth.js';
-import { setUserEmail } from '#lib/server/login-link.js';
 import { notifyUser } from '#lib/server/notify.js';
+import { mailEmailChanged } from '#lib/server/mail.js';
 import { email, optionalEmail, optionalUsername } from '#lib/schemas.js';
 import { displayName } from '#lib/format.js';
 import { getMe } from './auth.remote.js';
@@ -32,12 +31,15 @@ export const updateProfile = form(
 		if (taken.email) invalid(issue.email('An account with this email already exists'));
 		if (taken.username) invalid(issue.username('Username is already taken'));
 		const emailChanged = email !== u.email;
-		if (emailChanged && !isRecentlyVerified()) return { confirm: true };
+		if (emailChanged && !auth.isRecentlyVerified()) return { confirm: true };
 
 		if (username !== u.username) await updateCurrentUser(u, { username });
 		if (emailChanged) {
-			await setUserEmail(u, email, currentSessionId() ?? '');
-			u.email = email; // setUserEmail wrote it; for getMe below
+			const old = { email: u.email, name: displayName(u) };
+			await updateCurrentUser(u, { email });
+			// signs out the other devices and tells the old address
+			await auth.signOutEverywhere(u.id, auth.currentSessionId() ?? undefined);
+			void mailEmailChanged(old, email);
 		}
 		void getMe().refresh();
 		return { saved: true, emailChanged };

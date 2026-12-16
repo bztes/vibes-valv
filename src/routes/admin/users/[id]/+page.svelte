@@ -174,7 +174,7 @@
 						{/each}
 						{#if link.result && !link.pending}
 							<Alert tone="success">
-								{link.result.via === 'log' ? linkInLog : 'Sign-in link sent.'}
+								{link.result.channel === 'log' ? linkInLog : 'Sign-in link sent.'}
 							</Alert>
 						{/if}
 						<Button variant="secondary" class="self-start" disabled={!!link.pending}>

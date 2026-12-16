@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browserSupportsWebAuthn, sendSignal, startRegistration } from '@simplewebauthn/browser';
+	import { PasskeyManager } from '@bztes/vibes-pwdless/client';
 	import {
 		deletePasskey,
 		finishPasskeyRegistration,
 		getPasskeys,
-		renameUserPasskey,
+		renamePasskey,
 		startPasskeyRegistration
-	} from '#lib/api/passkey.remote.js';
-	import { guessDeviceName, passkeyError } from '#lib/passkey.js';
+	} from '#lib/api/auth.remote.js';
 	import { formatRelative } from '#lib/format.js';
 	import {
 		Alert,
@@ -26,9 +25,16 @@
 
 	const passkeys = $derived(await getPasskeys());
 
-	let supported = $state(true);
+	const manager = new PasskeyManager({
+		startPasskeyRegistration,
+		finishPasskeyRegistration,
+		renamePasskey,
+		deletePasskey
+	});
+	/** `supported` is only known in the browser: no "not supported" note before. */
+	let mounted = $state(false);
 	onMount(() => {
-		supported = browserSupportsWebAuthn();
+		mounted = true;
 	});
 
 	type Passkey = (typeof passkeys)[number];
@@ -41,56 +47,25 @@
 		| null
 	>(null);
 	let name = $state('');
-	let busy = $state(false);
-	let dialogError = $state('');
-	/** adding or removing needs a recent sign-in: `ask` while confirming it's you, `done` right after */
-	let confirm = $state<'ask' | 'done' | null>(null);
 
 	const titles = { add: 'Add a passkey', rename: 'Rename passkey', remove: 'Remove passkey' };
 
 	function open(next: NonNullable<typeof dialog>) {
 		dialog = next;
-		dialogError = '';
-		confirm = null;
+		manager.reset();
 		name =
-			next.kind === 'add' ? guessDeviceName() : next.kind === 'rename' ? next.passkey.name : '';
+			next.kind === 'add' ? manager.defaultName() : next.kind === 'rename' ? next.passkey.name : '';
 	}
 
-	async function run(action: () => Promise<void>) {
-		busy = true;
-		dialogError = '';
-		try {
-			await action();
-			dialog = null;
-		} catch (e) {
-			const message = passkeyError(e);
-			if (message === 'confirm-required') confirm = 'ask';
-			else if (message) dialogError = message;
-		} finally {
-			busy = false;
-		}
+	async function submit(current: NonNullable<typeof dialog>) {
+		const done =
+			current.kind === 'add'
+				? await manager.add(name)
+				: current.kind === 'rename'
+					? await manager.rename(current.passkey.id, name)
+					: await manager.remove(current.passkey.id);
+		if (done) dialog = null;
 	}
-
-	const add = () =>
-		run(async () => {
-			const optionsJSON = await startPasskeyRegistration();
-			const response = await startRegistration({ optionsJSON });
-			await finishPasskeyRegistration({ name, response });
-		});
-
-	const rename = (passkey: Passkey) => run(() => renameUserPasskey({ id: passkey.id, name }));
-
-	const remove = (passkey: Passkey) =>
-		run(async () => {
-			const info = await deletePasskey(passkey.id);
-			// let the password manager drop it too (where browsers support it)
-			await sendSignal({
-				signalName: 'allAcceptedCredentials',
-				rpID: info.rpID,
-				userID: info.userID,
-				allAcceptedCredentialIDs: info.allAcceptedCredentialIds
-			}).catch(() => {});
-		});
 </script>
 
 <Card
@@ -100,13 +75,13 @@
 	class={className}
 >
 	{#snippet actions()}
-		{#if supported}
+		{#if manager.supported}
 			<Button size="sm" onclick={() => open({ kind: 'add' })}>
 				<Icon name="plus" class="size-4" />Add passkey
 			</Button>
 		{/if}
 	{/snippet}
-	{#if !supported}
+	{#if mounted && !manager.supported}
 		<div class="border-t border-zinc-100 px-5 py-3 dark:border-zinc-800">
 			<Alert>This browser does not support passkeys.</Alert>
 		</div>
@@ -156,8 +131,8 @@
 
 <Dialog
 	bind:open={() => !!dialog, (o) => !o && (dialog = null)}
-	title={confirm === 'ask' ? 'Confirm it’s you' : dialog ? titles[dialog.kind] : ''}
-	description={confirm === 'ask'
+	title={manager.confirm === 'ask' ? 'Confirm it’s you' : dialog ? titles[dialog.kind] : ''}
+	description={manager.confirm === 'ask'
 		? undefined
 		: dialog?.kind === 'add'
 			? 'Your browser or password manager asks where to save it.'
@@ -165,20 +140,18 @@
 				? dialog.passkey.name
 				: undefined}
 >
-	{#if confirm === 'ask'}
-		<ConfirmIdentity onconfirmed={() => (confirm = 'done')} oncancel={() => (dialog = null)} />
+	{#if manager.confirm === 'ask'}
+		<ConfirmIdentity onconfirmed={manager.confirmed} oncancel={() => (dialog = null)} />
 	{:else if dialog}
 		{@const current = dialog}
 		<form
 			class="flex flex-col gap-4"
 			onsubmit={(e) => {
 				e.preventDefault();
-				if (current.kind === 'add') void add();
-				else if (current.kind === 'rename') void rename(current.passkey);
-				else void remove(current.passkey);
+				void submit(current);
 			}}
 		>
-			{#if confirm === 'done'}
+			{#if manager.confirm === 'done'}
 				<p class="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
 					<Icon name="circle-check" class="size-4" />Confirmed. Now {current.kind === 'remove'
 						? 'remove'
@@ -194,10 +167,13 @@
 					<Input bind:value={name} maxlength={60} required />
 				</Field>
 			{/if}
-			{#if dialogError}<Alert tone="danger">{dialogError}</Alert>{/if}
+			{#if manager.error}<Alert tone="danger">{manager.error}</Alert>{/if}
 			<div class="flex justify-end gap-2">
 				<Button type="button" variant="secondary" onclick={() => (dialog = null)}>Cancel</Button>
-				<Button variant={current.kind === 'remove' ? 'danger' : 'primary'} disabled={busy}>
+				<Button
+					variant={current.kind === 'remove' ? 'danger' : 'primary'}
+					disabled={manager.pending}
+				>
 					{current.kind === 'add' ? 'Add passkey' : current.kind === 'rename' ? 'Save' : 'Remove'}
 				</Button>
 			</div>

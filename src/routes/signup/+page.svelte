@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { LinkRequest } from '@bztes/vibes-pwdless/client';
 	import { Alert, Button, Card, Field, Input } from '#lib/components/ui/index.js';
 	import CheckInbox from '#lib/components/CheckInbox.svelte';
 	import { getSignupMode, signup } from '#lib/api/auth.remote.js';
@@ -10,7 +11,7 @@
 	const f = signup.fields;
 
 	/** How the sign-in link went out; shows the "check your inbox" note. */
-	let sent = $state<'email' | 'log' | null>(null);
+	const link = new LinkRequest(signup);
 </script>
 
 <svelte:head><title>Sign up · Valv</title></svelte:head>
@@ -33,16 +34,11 @@
 			New accounts can only be created by an administrator.
 			<a href="/login" class="mt-2 block font-medium underline">Go to sign in</a>
 		</Alert>
-	{:else if sent}
-		<CheckInbox via={sent} onback={() => (sent = null)} />
+	{:else if link.sent}
+		<CheckInbox channel={link.sent} onback={link.reset} />
 	{:else}
 		<Card class="shadow-lg shadow-zinc-900/5">
-			<form
-				{...signup.enhance(async ({ submit }) => {
-					if (await submit()) sent = signup.result?.via ?? null;
-				})}
-				class="flex flex-col gap-4"
-			>
+			<form {...signup} class="flex flex-col gap-4">
 				{#each f.allIssues() ?? [] as issue (issue.message)}
 					{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
 				{/each}

@@ -4,15 +4,8 @@ import * as v from 'valibot';
 import { asc, count, eq, sql, sum } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { accessKey, repo, user } from '#lib/server/db/schema.js';
-import { findTakenIdentity, requireAdmin } from '#lib/server/auth.js';
-import {
-	sendLoginLink,
-	setUserEmail,
-	signOutEverywhere,
-	tooManyLinks
-} from '#lib/server/login-link.js';
-import { passkeyCounts, removeAllPasskeys } from '#lib/server/passkey.js';
-import { smtpError, smtpTransport } from '#lib/server/mail.js';
+import { auth, findTakenIdentity, requireAdmin } from '#lib/server/auth.js';
+import { mailEmailChanged, smtpError, smtpTransport } from '#lib/server/mail.js';
 import { repoDir } from '#lib/server/paths.js';
 import { diskActivity, diskUsage } from '#lib/server/disk.js';
 import { syncAccess } from '#lib/server/backends/index.js';
@@ -47,7 +40,7 @@ export const getUsers = query(async () => {
 			.select({ userId: accessKey.userId, keys: count() })
 			.from(accessKey)
 			.groupBy(accessKey.userId),
-		passkeyCounts()
+		auth.passkeys.counts()
 	]);
 	const reposOf = new Map(repoStats.map((s) => [s.userId, s]));
 	const keysOf = new Map(keyStats.map((s) => [s.userId, s.keys]));
@@ -103,8 +96,8 @@ export const createUser = form(
 				permissions: data.permissions
 			})
 			.returning({ id: user.id });
-		const { via } = await sendLoginLink(data.email, '/account');
-		redirect(303, `/admin/users/${created.id}?invited=${via ?? 'email'}`);
+		const { channel } = await auth.sendLoginLink(data.email, '/account');
+		redirect(303, `/admin/users/${created.id}?invited=${channel ?? 'email'}`);
 	}
 );
 
@@ -153,7 +146,7 @@ export const updateUser = form(
 						: target.alerts.filter((a) => a !== 'storage')
 			})
 			.where(eq(user.id, id));
-		if (disabled) await signOutEverywhere(id);
+		if (disabled) await auth.signOutEverywhere(id);
 		// the backends enforce both
 		if (disabled !== target.disabled || storageLimit !== target.storageLimit) await syncAccess();
 		void getUser(id).refresh();
@@ -169,7 +162,9 @@ export const setEmail = form(v.object({ id: v.string(), email }), async ({ id, e
 	if (old.email === email) return { saved: true };
 	const taken = await findTakenIdentity({ email, username: null }, id);
 	if (taken.email) invalid(issue.email('An account with this email already exists'));
-	await setUserEmail(old, email);
+	await db.update(user).set({ email }).where(eq(user.id, id));
+	await auth.signOutEverywhere(id);
+	void mailEmailChanged({ email: old.email, name: displayName(old) }, email);
 	void getUser(id).refresh();
 	return { saved: true };
 });
@@ -178,7 +173,7 @@ export const setEmail = form(v.object({ id: v.string(), email }), async ({ id, e
 export const resetSignIn = form(v.object({ id: v.string() }), async ({ id }) => {
 	const me = requireAdmin();
 	if (id === me.id) invalid('Remove your own passkeys under Account');
-	await Promise.all([removeAllPasskeys(id), signOutEverywhere(id)]);
+	await Promise.all([auth.passkeys.removeAll(id), auth.signOutEverywhere(id)]);
 	void getUser(id).refresh();
 	return { saved: true };
 });
@@ -188,9 +183,9 @@ export const sendUserLoginLink = form(v.object({ id: v.string() }), async ({ id 
 	requireAdmin();
 	const target = await userOr404(id);
 	if (target.disabled) invalid('This account is disabled');
-	const { wait, via } = await sendLoginLink(target.email, '/account');
-	if (wait > 0) invalid(tooManyLinks(wait));
-	return { via };
+	const { wait, channel } = await auth.sendLoginLink(target.email, '/account');
+	if (!channel) invalid(auth.messages.tooManyLinks(wait));
+	return { channel };
 });
 
 export const deleteUser = form(

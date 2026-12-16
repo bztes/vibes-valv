@@ -1,23 +1,36 @@
-import { error, invalid, redirect } from '@sveltejs/kit';
+import { invalid, redirect } from '@sveltejs/kit';
 import { command, form, getRequestEvent, query } from '$app/server';
-import * as v from 'valibot';
-import { safeNext } from '#lib/next.js';
+import { createRemotes, safeNext } from '@bztes/vibes-pwdless/server';
 import { db } from '#lib/server/db/index.js';
 import { user } from '#lib/server/db/schema.js';
 import {
-	destroySession,
+	auth,
 	findTakenIdentity,
-	markVerified,
-	requireUserStrict,
 	signupMode as currentSignupMode,
-	startLogin,
 	toPublicUser
 } from '#lib/server/auth.js';
-import { checkConfirmCode, mailConfirmCode } from '#lib/server/confirm-code.js';
-import { redeemLoginLink, sendLoginLink, tooManyLinks } from '#lib/server/login-link.js';
 import { getSettings, updateSettings } from '#lib/server/settings.js';
-import { email, signupSchema } from '#lib/schemas.js';
+import { signupSchema } from '#lib/schemas.js';
 import { initialNotifications } from '#lib/server/notify.js';
+
+// Sign-in links, passkeys and "confirm it's you", from the library. Its `getMe` (the whole user
+// row) is left out: Valv has its own, below. Changing the email is `updateProfile`.
+export const {
+	requestLoginLink,
+	useLoginLink,
+	logout,
+	sendConfirmCode,
+	confirmWithCode,
+	startPasskeyConfirm,
+	finishPasskeyConfirm,
+	getPasskeys,
+	startPasskeyRegistration,
+	finishPasskeyRegistration,
+	renamePasskey,
+	deletePasskey,
+	startPasskeyLogin,
+	finishPasskeyLogin
+} = createRemotes(auth, { command, form, query });
 
 export const getMe = query(async () => {
 	const { locals } = getRequestEvent();
@@ -26,24 +39,6 @@ export const getMe = query(async () => {
 
 /** What the login pages offer: `setup`, `open` or `closed` (see `signupMode` in server/auth). */
 export const getSignupMode = query(currentSignupMode);
-
-/** Sends a sign-in link to an email address. */
-export const requestLoginLink = form(
-	v.object({ email, to: v.optional(v.string()) }),
-	async (data) => {
-		const { wait, via } = await sendLoginLink(data.email, safeNext(data.to));
-		if (wait > 0) invalid(tooManyLinks(wait));
-		return { via };
-	}
-);
-
-/** Second step of a sign-in link: the button on /login/link (mail scanners only GET it). */
-export const useLoginLink = form(v.object({ token: v.string() }), async ({ token }) => {
-	const found = await redeemLoginLink(token);
-	if (!found) invalid('This link is used up or expired. Ask for a new one.');
-	await startLogin(found.userId);
-	redirect(303, safeNext(found.next));
-});
 
 /**
  * Creates an account. The first one (the admin) is signed in right away, to add a passkey. Later
@@ -74,30 +69,12 @@ export const signup = form(signupSchema, async ({ email, username, to }, issue) 
 			// the first account becomes admin and closes the registration
 			await updateSettings({ signupEnabled: false });
 			console.log(`Created administrator ${email}`);
-			await startLogin(created.id);
+			await auth.startLogin(created);
 			redirect(303, '/account');
 		}
 	}
 
-	const { wait, via } = await sendLoginLink(email, safeNext(to));
-	if (wait > 0) invalid(tooManyLinks(wait));
-	return { via };
-});
-
-export const logout = form(async () => {
-	await destroySession();
-	redirect(303, '/login');
-});
-
-/** "Confirm it's you" by email: sends a 6-digit code. */
-export const sendConfirmCode = command(async () => {
-	const { wait, via } = await mailConfirmCode(requireUserStrict());
-	if (wait > 0) error(429, `Too many codes. Try again in ${wait} min.`);
-	return { via };
-});
-
-export const confirmWithCode = command(v.string(), async (code) => {
-	requireUserStrict();
-	if (!(await checkConfirmCode(code))) error(400, 'Wrong or expired code');
-	await markVerified();
+	const { wait, channel } = await auth.sendLoginLink(email, safeNext(to));
+	if (!channel) invalid(auth.messages.tooManyLinks(wait));
+	return { channel };
 });
