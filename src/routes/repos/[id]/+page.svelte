@@ -16,6 +16,7 @@
 	} from '#lib/components/ui/index.js';
 	import HealthBadge, { healthStyle, runningTile } from '#lib/components/HealthBadge.svelte';
 	import ActivityStrip from '#lib/components/ActivityStrip.svelte';
+	import ArchiveBrowser from '#lib/components/ArchiveBrowser.svelte';
 	import { deleteRepo, getRepo, updateRepo, updateRepoAccess } from '#lib/api/repos.remote.js';
 	import { addKey, deleteKey, getHostKeys, getRepoKeys, updateKey } from '#lib/api/keys.remote.js';
 	import { backupDeadline, repoHealth } from '#lib/health.js';
@@ -64,12 +65,17 @@
 	);
 
 	// tabs live in the URL hash, so they survive reloads and can be linked
-	const tabs = $derived([
-		{ id: 'overview', label: 'Overview', icon: 'activity' },
-		{ id: 'keys', label: info.key.plural, icon: 'key' },
-		{ id: 'connect', label: 'Connect', icon: 'terminal' },
-		{ id: 'settings', label: 'Settings', icon: 'settings' }
-	] as const);
+	const tabs = $derived(
+		(
+			[
+				{ id: 'overview', label: 'Overview', icon: 'activity' },
+				{ id: 'keys', label: info.key.plural, icon: 'key' },
+				{ id: 'browse', label: 'Browse', icon: 'archive', hidden: !repo.canBrowse },
+				{ id: 'connect', label: 'Connect', icon: 'terminal' },
+				{ id: 'settings', label: 'Settings', icon: 'settings' }
+			] as const
+		).filter((t) => !('hidden' in t && t.hidden))
+	);
 	type Tab = (typeof tabs)[number]['id'];
 	const tab = $derived<Tab>(tabs.find((t) => `#${t.id}` === page.url.hash)?.id ?? 'overview');
 
@@ -541,6 +547,11 @@
 			{/if}
 		</Card>
 	</div>
+{:else if tab === 'browse'}
+	<!-- a fresh one per repository, so a password never carries over -->
+	{#key repo.id}
+		<ArchiveBrowser repoId={repo.id} type={repo.type} />
+	{/key}
 {:else if tab === 'connect'}
 	<div class="flex flex-col gap-6">
 		<Card title="Connect a client" description="How to set up backups to this repository.">

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { dirSize, exists, newestMtime } from '../files.js';
 import type { RepoBackend } from '../types.js';
+import { archives, listDir } from './browse.js';
 import { appOrigin } from '../../origin.js';
 import { hashSecret, registerHandler, RESTIC_PREFIX } from './server.js';
 
@@ -53,5 +54,8 @@ export const restic: RepoBackend = {
 
 	async hostKeys() {
 		return [];
-	}
+	},
+
+	archives,
+	listDir
 };

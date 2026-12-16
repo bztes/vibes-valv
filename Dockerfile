@@ -18,7 +18,7 @@ RUN pnpm install --frozen-lockfile --prod --ignore-scripts
 
 FROM node:24-trixie-slim
 RUN apt-get update \
-	&& apt-get install -y --no-install-recommends openssh-server borgbackup tini \
+	&& apt-get install -y --no-install-recommends openssh-server borgbackup restic tini \
 	&& rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_* \
 	&& userdel -r node && useradd --create-home --shell /bin/sh --uid 1000 --user-group borg \
 	&& usermod -p '*' borg \

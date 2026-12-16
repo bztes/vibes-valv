@@ -1,6 +1,7 @@
 import type { AccessKey, Repo } from '../db/schema.js';
 import type { Settings } from '../settings.js';
 import type { RepoType } from '#lib/repo-types.js';
+import type { Archive, DirListing } from '#lib/browse.js';
 
 export interface ScanResult {
 	/** the client has created the repository (borg init / restic init) */
@@ -57,4 +58,14 @@ export interface RepoBackend {
 
 	/** Fingerprints of the server, so users can verify them on first connect. */
 	hostKeys(): Promise<HostKey[]>;
+
+	/**
+	 * Archives (snapshots) of the repository at `path`, newest first, read with the repository
+	 * password. The password must only be handed to the backup tool, never stored or logged.
+	 * Throws `BrowseError` (./run) with a message for the user, e.g. for a wrong password.
+	 */
+	archives(path: string, password: string): Promise<Archive[]>;
+
+	/** Direct children of `dir` (segments, `[]` = root) in an archive, like `archives`. */
+	listDir(path: string, password: string, archive: string, dir: string[]): Promise<DirListing>;
 }

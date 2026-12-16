@@ -47,6 +47,10 @@ export RESTIC_REST_PASSWORD='<key password>'
 restic init
 ```
 
+## Browsing backups
+
+The owner of a repository can look through its archives (Borg) or snapshots (restic) under **Browse**, read-only. It asks you to confirm it's you, then for the repository's password. The password is only passed to `borg`/`restic` on the server for each listing and is never stored: after leaving the tab, or after 15 minutes without use, you enter it again. Borg repositories need a repokey mode (`borg init --encryption=repokey…`), as the key of keyfile mode stays on the client.
+
 For development, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

@@ -4,6 +4,7 @@ import { borg } from './borg/index.js';
 import { restic } from './restic/index.js';
 import type { RepoBackend } from './types.js';
 
+export { BrowseError } from './run.js';
 export type { HostKey, NewKeyValues, RepoBackend, ScanResult } from './types.js';
 
 export const backends: Record<RepoType, RepoBackend> = { borg, restic };

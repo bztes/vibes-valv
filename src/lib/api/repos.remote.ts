@@ -63,7 +63,9 @@ export const getRepo = query(v.string(), async (id) => {
 		/** sessions of the last 30 days for the activity chart */
 		activity: (await recentActivity([r.id], 30)).get(r.id) ?? [],
 		// wiping the backup data on disk is irreversible, so only admins may do it
-		canDeleteData: u.role === 'admin'
+		canDeleteData: u.role === 'admin',
+		// only the owner reads the backups, admins don't (enforced in browse.remote.ts)
+		canBrowse: r.userId === u.id && r.initialized
 	};
 });
 

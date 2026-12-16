@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { dirSize, exists, newestMtime } from '../files.js';
 import type { RepoBackend } from '../types.js';
+import { archives, listDir } from './browse.js';
 import { appOrigin } from '../../origin.js';
 import { hostKeyFingerprints, parsePublicKey, repoRoot, syncAuthorizedKeys } from './ssh.js';
 import { listenForSessions } from './socket.js';
@@ -72,5 +73,8 @@ export const borg: RepoBackend = {
 		return `${k.publicKey?.split(' ')[0] ?? 'ssh'} · ${k.fingerprint ?? ''}`;
 	},
 
-	hostKeys: hostKeyFingerprints
+	hostKeys: hostKeyFingerprints,
+
+	archives,
+	listDir
 };
