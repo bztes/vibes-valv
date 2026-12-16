@@ -34,16 +34,16 @@
 
 	<section>
 		<div class="mb-3 flex flex-wrap items-end justify-between gap-2">
-			<h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-				Repositories <span class="ml-1 font-normal text-zinc-400">{data.repos.length}</span>
+			<h2 class="text-sm font-semibold text-ink">
+				Repositories <span class="ml-1 font-normal text-ink-faint">{data.repos.length}</span>
 			</h2>
 			{#if data.repos.length}
-				<div class="flex items-center gap-3 text-xs text-zinc-500">
+				<div class="flex items-center gap-3 text-xs text-ink-muted">
 					<span class="flex items-center gap-1.5"
-						><span class="size-2.5 rounded-sm bg-emerald-500"></span>Activity</span
+						><span class="size-2.5 rounded-sm bg-success"></span>Activity</span
 					>
 					<span class="flex items-center gap-1.5"
-						><span class="size-2.5 rounded-sm bg-zinc-200 dark:bg-zinc-800"></span>None</span
+						><span class="size-2.5 rounded-sm bg-muted-strong"></span>None</span
 					>
 				</div>
 			{/if}
@@ -52,14 +52,12 @@
 		{#if data.repos.length === 0}
 			<Card>
 				<div class="flex flex-col items-center py-10 text-center">
-					<span
-						class="grid size-12 place-items-center rounded-2xl bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
-					>
+					<span class="grid size-12 place-items-center rounded-2xl bg-muted text-ink-muted">
 						<Icon name="database" class="size-6" />
 					</span>
 					<p class="mt-4 font-semibold">No repositories yet</p>
 					{#if data.canCreate}
-						<p class="mt-1 max-w-sm text-sm text-zinc-500">
+						<p class="mt-1 max-w-sm text-sm text-ink-muted">
 							Create a borg or restic repository, add a key for your computer, then point your
 							backup client at it.
 						</p>
@@ -67,7 +65,7 @@
 							<Icon name="plus" class="size-4" />Create repository
 						</Button>
 					{:else}
-						<p class="mt-1 text-sm text-zinc-500">
+						<p class="mt-1 text-sm text-ink-muted">
 							Repositories for your account are set up by an administrator.
 						</p>
 					{/if}
@@ -81,22 +79,22 @@
 	<div class="grid gap-6 lg:grid-cols-3">
 		<Card title="Storage" class="self-start">
 			<p class="text-3xl font-semibold tracking-tight">{formatBytes(totalSize)}</p>
-			<p class="mt-1 text-sm text-zinc-500">
+			<p class="mt-1 text-sm text-ink-muted">
 				{data.storageLimit
 					? `of ${formatBytes(data.storageLimit)} storage limit`
 					: 'No storage limit'}
 			</p>
 			{#if data.storageLimit}
 				<Progress class="mt-4" value={totalSize / data.storageLimit} label="Storage limit usage" />
-				<p class="mt-2 text-xs text-zinc-500">
+				<p class="mt-2 text-xs text-ink-muted">
 					{formatBytes(Math.max(0, data.storageLimit - totalSize))} free
 				</p>
 			{/if}
 			{#if data.repos.length > 1}
-				<ul class="mt-5 flex flex-col gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+				<ul class="mt-5 flex flex-col gap-2 border-t border-edge-subtle pt-4">
 					{#each [...data.repos].sort((a, b) => b.sizeBytes - a.sizeBytes) as r (r.id)}
 						<li class="flex justify-between gap-3 text-sm">
-							<span class="truncate text-zinc-600 dark:text-zinc-400">{r.name}</span>
+							<span class="truncate text-ink-secondary">{r.name}</span>
 							<span class="font-medium tabular-nums">{formatBytes(r.sizeBytes)}</span>
 						</li>
 					{/each}

@@ -2,10 +2,9 @@ import { tv } from 'tailwind-variants';
 
 export const input = tv({
 	base: [
-		'block w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 shadow-sm',
-		'placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 focus:outline-none',
-		'dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100',
-		'aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/30',
+		'block w-full rounded-lg border border-edge-strong bg-surface px-3 text-sm text-ink shadow-sm',
+		'placeholder:text-ink-faint focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none',
+		'aria-invalid:border-danger aria-invalid:focus:ring-danger/30',
 		'disabled:opacity-60'
 	],
 	variants: {

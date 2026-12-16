@@ -51,15 +51,10 @@
 		class={[
 			'flex items-center gap-3 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
 			mobile ? 'px-3 py-1.5' : 'px-3 py-2',
-			active
-				? 'bg-zinc-900/5 text-zinc-900 dark:bg-white/10 dark:text-white'
-				: 'text-zinc-600 hover:bg-zinc-900/5 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-100'
+			active ? 'bg-ink/5 text-ink' : 'text-ink-secondary hover:bg-ink/5 hover:text-ink'
 		]}
 	>
-		<Icon
-			name={item.icon}
-			class={['size-[18px]', active ? 'text-emerald-600 dark:text-emerald-400' : '']}
-		/>
+		<Icon name={item.icon} class={['size-[18px]', active ? 'text-accent-ink' : '']} />
 		{item.label}
 	</a>
 {/snippet}
@@ -68,7 +63,7 @@
 	<div class="min-h-screen lg:grid lg:grid-cols-[15rem_1fr]">
 		<!-- sidebar (desktop) -->
 		<aside
-			class="sticky top-0 hidden h-screen flex-col border-r border-zinc-200/80 bg-white/60 px-3 py-5 backdrop-blur lg:flex dark:border-zinc-800 dark:bg-zinc-900/40"
+			class="sticky top-0 hidden h-screen flex-col border-r border-edge bg-surface/60 px-3 py-5 backdrop-blur lg:flex"
 		>
 			<div class="px-3">{@render brand()}</div>
 
@@ -76,7 +71,7 @@
 				{#each mainNav as item (item.href)}{@render navLink(item, false)}{/each}
 				{#if me.role === 'admin'}
 					<p
-						class="mt-6 mb-1 px-3 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase dark:text-zinc-500"
+						class="mt-6 mb-1 px-3 text-[11px] font-semibold tracking-wider text-ink-faint uppercase"
 					>
 						Administration
 					</p>
@@ -84,21 +79,19 @@
 				{/if}
 			</nav>
 
-			<div
-				class="flex items-center gap-3 border-t border-zinc-200/80 px-2 pt-4 dark:border-zinc-800"
-			>
+			<div class="flex items-center gap-3 border-t border-edge px-2 pt-4">
 				<span
-					class="grid size-8 place-items-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-800 uppercase dark:bg-emerald-950 dark:text-emerald-300"
+					class="grid size-8 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-soft-ink uppercase"
 				>
 					{me.name.slice(0, 1)}
 				</span>
 				<div class="min-w-0 flex-1">
 					<p class="truncate text-sm font-medium">{me.name}</p>
-					<p class="text-xs text-zinc-500">{me.role === 'admin' ? 'Administrator' : 'User'}</p>
+					<p class="text-xs text-ink-muted">{me.role === 'admin' ? 'Administrator' : 'User'}</p>
 				</div>
 				<form {...logout}>
 					<button
-						class="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+						class="rounded-lg p-2 text-ink-muted transition-colors hover:bg-muted hover:text-ink"
 						title="Log out"
 						aria-label="Log out"
 					>
@@ -109,14 +102,12 @@
 		</aside>
 
 		<!-- top bar (mobile) -->
-		<header
-			class="sticky top-0 z-10 border-b border-zinc-200/80 bg-white/80 backdrop-blur lg:hidden dark:border-zinc-800 dark:bg-zinc-950/80"
-		>
+		<header class="sticky top-0 z-10 border-b border-edge bg-surface/80 backdrop-blur lg:hidden">
 			<div class="flex items-center justify-between px-4 pt-3">
 				{@render brand()}
 				<form {...logout.for('mobile')}>
 					<button
-						class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+						class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-muted hover:bg-muted"
 					>
 						<span class="max-w-40 truncate">{me.name}</span>
 						<Icon name="logout" class="size-4" />
@@ -137,7 +128,7 @@
 	</div>
 {:else}
 	<main
-		class="grid min-h-screen place-items-center bg-[radial-gradient(ellipse_at_top,var(--color-emerald-100),transparent_60%)] px-4 py-12 dark:bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--color-emerald-900)_40%,transparent),transparent_60%)]"
+		class="grid min-h-screen place-items-center bg-[radial-gradient(ellipse_at_top,var(--color-accent-glow),transparent_60%)] px-4 py-12"
 	>
 		{@render children()}
 	</main>

@@ -56,10 +56,10 @@
 			/>
 
 			<fieldset class="flex flex-col gap-3">
-				<legend class="mb-1 text-sm font-medium text-zinc-800 dark:text-zinc-200">
+				<legend class="mb-1 text-sm font-medium text-ink">
 					Default permissions for new users
 				</legend>
-				<p class="-mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+				<p class="-mt-2 text-xs text-ink-muted">
 					Applies to self-registered accounts and is the default when creating users.
 				</p>
 				{#each permissionKeys as p (p)}
@@ -87,14 +87,12 @@
 		<Card title="Repository disk" description="Where repositories are stored.">
 			<div class="flex flex-col gap-1">
 				<CopyField label="Repository directory" value={disk.repoDir} />
-				<p class="text-xs text-zinc-500 dark:text-zinc-400">
-					Set via the REPO_DIR environment variable.
-				</p>
+				<p class="text-xs text-ink-muted">Set via the REPO_DIR environment variable.</p>
 			</div>
 
 			{#if disk.usage}
 				<div class="mt-4">
-					<div class="mb-1 flex justify-between text-xs text-zinc-500">
+					<div class="mb-1 flex justify-between text-xs text-ink-muted">
 						<span>Disk space</span>
 						<span>{formatBytes(disk.usage.free)} free of {formatBytes(disk.usage.total)}</span>
 					</div>
@@ -102,13 +100,13 @@
 				</div>
 			{/if}
 
-			<h3 class="mt-6 text-sm font-medium text-zinc-800 dark:text-zinc-200">Activity</h3>
-			<p class="mb-3 text-xs text-zinc-500 dark:text-zinc-400">
+			<h3 class="mt-6 text-sm font-medium text-ink">Activity</h3>
+			<p class="mb-3 text-xs text-ink-muted">
 				When the disk last read or wrote. Shows whether something keeps it from spinning down;
 				whether it actually sleeps depends on its spin-down timeout.
 			</p>
 			{#if !activity.ok}
-				<p class="text-sm text-zinc-500 dark:text-zinc-400">{activity.reason}</p>
+				<p class="text-sm text-ink-muted">{activity.reason}</p>
 			{:else}
 				<ul class="flex flex-col gap-4">
 					{#each activity.disks as d (d.name)}
@@ -117,12 +115,9 @@
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								<div class="text-sm">
 									<span class="font-mono font-medium">{d.name}</span>
-									{#if d.model}<span class="text-zinc-500 dark:text-zinc-400">· {d.model}</span
-										>{/if}
+									{#if d.model}<span class="text-ink-muted">· {d.model}</span>{/if}
 									{#if d.rotational != null}
-										<span class="text-zinc-500 dark:text-zinc-400"
-											>· {d.rotational ? 'HDD' : 'SSD'}</span
-										>
+										<span class="text-ink-muted">· {d.rotational ? 'HDD' : 'SSD'}</span>
 									{/if}
 								</div>
 								{#if d.busy}
@@ -133,9 +128,7 @@
 									<Badge tone="success" dot>No activity seen</Badge>
 								{/if}
 							</div>
-							<dl
-								class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400"
-							>
+							<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-ink-muted">
 								<dt>Last read</dt>
 								<dd title={formatDateTime(d.lastReadAt)}>
 									{d.lastReadAt ? formatRelative(d.lastReadAt) : 'none'}
@@ -148,7 +141,7 @@
 						</li>
 					{/each}
 				</ul>
-				<p class="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
+				<p class="mt-4 text-xs text-ink-muted">
 					Watching since {formatDateTime(activity.since)}, sampled every {activity.pollMs / 1000} seconds.
 				</p>
 			{/if}

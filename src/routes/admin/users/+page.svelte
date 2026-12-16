@@ -24,9 +24,7 @@
 					<span
 						class={[
 							'grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold uppercase',
-							u.disabled
-								? 'bg-zinc-100 text-zinc-400 dark:bg-zinc-800'
-								: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+							u.disabled ? 'bg-muted text-ink-faint' : 'bg-accent-soft text-accent-soft-ink'
 						]}>{u.name.slice(0, 1)}</span
 					>
 					<div class="min-w-0">
@@ -39,7 +37,7 @@
 							{/if}
 							{#if u.id === me?.id}<Badge>You</Badge>{/if}
 						</p>
-						<p class="text-xs text-zinc-500">
+						<p class="text-xs text-ink-muted">
 							{u.username ? `${u.email} · ` : ''}since {formatDateTime(u.createdAt)}
 						</p>
 					</div>
@@ -47,20 +45,20 @@
 				<div class="flex flex-wrap items-center gap-6">
 					<dl class="flex gap-6 text-sm">
 						<div>
-							<dt class="text-xs text-zinc-500">Repos</dt>
+							<dt class="text-xs text-ink-muted">Repos</dt>
 							<dd class="font-medium">
 								<a href="/admin/repos?user={u.id}" class="hover:underline">{u.repos}</a>
 							</dd>
 						</div>
 						<div>
-							<dt class="text-xs text-zinc-500">Keys</dt>
+							<dt class="text-xs text-ink-muted">Keys</dt>
 							<dd class="font-medium">{u.keys}</dd>
 						</div>
 						<div>
-							<dt class="text-xs text-zinc-500">Used</dt>
+							<dt class="text-xs text-ink-muted">Used</dt>
 							<dd class="font-medium">
 								{formatBytes(u.sizeBytes)}{#if u.storageLimit}
-									<span class="font-normal text-zinc-500">
+									<span class="font-normal text-ink-muted">
 										/ {formatBytes(u.storageLimit)}</span
 									>{/if}
 							</dd>

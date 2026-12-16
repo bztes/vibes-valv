@@ -13,12 +13,10 @@
 	<div class="mb-8 flex flex-col items-center text-center">
 		<img src={favicon} alt="" class="size-12" />
 		<h1 class="mt-4 text-2xl font-semibold tracking-tight">Sign in to Valv</h1>
-		<p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-			Continue to sign in with your sign-in link.
-		</p>
+		<p class="mt-1 text-sm text-ink-muted">Continue to sign in with your sign-in link.</p>
 	</div>
 
-	<Card class="shadow-lg shadow-zinc-900/5">
+	<Card class="shadow-lg shadow-black/5">
 		<!-- a button instead of signing in right away: mail scanners open links too -->
 		<form {...useLoginLink} class="flex flex-col gap-4">
 			{#each useLoginLink.fields.allIssues() ?? [] as issue (issue.message)}
@@ -32,10 +30,7 @@
 	</Card>
 
 	<p class="mt-4 text-center text-sm">
-		<a
-			href="/login"
-			class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
-		>
+		<a href="/login" class="font-medium text-ink underline-offset-4 hover:underline">
 			Ask for a new link
 		</a>
 	</p>

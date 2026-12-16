@@ -99,35 +99,31 @@
 
 		{#if channels.length === 0}
 			<div
-				class="flex flex-col items-center gap-3 border-t border-zinc-100 px-5 py-10 text-center dark:border-zinc-800"
+				class="flex flex-col items-center gap-3 border-t border-edge-subtle px-5 py-10 text-center"
 			>
-				<span
-					class="grid size-11 place-items-center rounded-2xl bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
-				>
+				<span class="grid size-11 place-items-center rounded-2xl bg-muted text-ink-muted">
 					<Icon name="bell" />
 				</span>
-				<p class="text-sm text-zinc-500">
+				<p class="text-sm text-ink-muted">
 					No notification services yet. Add an email address or an ntfy topic to receive alerts.
 				</p>
 				<Button variant="secondary" size="sm" onclick={() => openDialog()}>Add service</Button>
 			</div>
 		{:else}
-			<ul
-				class="divide-y divide-zinc-100 border-t border-zinc-100 text-sm dark:divide-zinc-800 dark:border-zinc-800"
-			>
+			<ul class="divide-y divide-edge-subtle border-t border-edge-subtle text-sm">
 				{#each channels as c (c.id)}
 					<li class="flex flex-col gap-2 px-5 py-4">
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<div class="flex min-w-0 items-center gap-3">
 								<span
-									class="grid size-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+									class="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-ink-secondary"
 									title={channelTypes[c.type].label}
 								>
 									<Icon name={c.type === 'email' ? 'mail' : 'bell'} class="size-4" />
 								</span>
 								<div class="min-w-0">
 									<p class="truncate font-medium">{c.name || target(c)}</p>
-									{#if c.name}<p class="truncate text-xs text-zinc-500">{target(c)}</p>{/if}
+									{#if c.name}<p class="truncate text-xs text-ink-muted">{target(c)}</p>{/if}
 								</div>
 							</div>
 							<div class="flex flex-wrap items-center gap-2">
@@ -169,7 +165,7 @@
 								{/if}
 							{/each}
 							{#if c.levels.length === 0}
-								<span class="text-xs text-zinc-500">Muted – no notifications selected</span>
+								<span class="text-xs text-ink-muted">Muted – no notifications selected</span>
 							{/if}
 						</div>
 						{#if feedback?.id === c.id}

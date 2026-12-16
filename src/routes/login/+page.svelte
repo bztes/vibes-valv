@@ -47,7 +47,7 @@
 	{#if link.sent}
 		<CheckInbox channel={link.sent} onback={link.reset} />
 	{:else}
-		<Card class="shadow-lg shadow-zinc-900/5">
+		<Card class="shadow-lg shadow-black/5">
 			<form {...requestLoginLink} class="flex flex-col gap-4">
 				{#each f.allIssues() ?? [] as issue (issue.message)}
 					{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
@@ -62,7 +62,7 @@
 			</form>
 
 			{#if passkey.supported}
-				<div class="mt-4 flex flex-col gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+				<div class="mt-4 flex flex-col gap-3 border-t border-edge-subtle pt-4">
 					{#if passkey.error}<Alert tone="danger">{passkey.error}</Alert>{/if}
 					<Button variant="secondary" disabled={passkey.pending} onclick={passkey.login}>
 						<Icon name="fingerprint" class="size-4" />Sign in with a passkey
@@ -72,11 +72,10 @@
 		</Card>
 
 		{#if mode === 'open'}
-			<p class="mt-4 text-center text-sm text-zinc-500">
+			<p class="mt-4 text-center text-sm text-ink-muted">
 				No account yet? <a
 					href={signupHref}
-					class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
-					>Sign up</a
+					class="font-medium text-ink underline-offset-4 hover:underline">Sign up</a
 				>
 			</p>
 		{/if}

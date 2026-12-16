@@ -22,7 +22,7 @@
 		<h1 class="mt-4 text-2xl font-semibold tracking-tight">
 			{mode === 'setup' ? 'Create administrator' : 'Create your account'}
 		</h1>
-		<p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+		<p class="mt-1 text-sm text-ink-muted">
 			{mode === 'setup'
 				? 'The first account becomes the administrator. Registration is closed afterwards. Add a passkey next.'
 				: 'We email you a sign-in link. Add a passkey afterwards to sign in without one.'}
@@ -37,7 +37,7 @@
 	{:else if link.sent}
 		<CheckInbox channel={link.sent} onback={link.reset} />
 	{:else}
-		<Card class="shadow-lg shadow-zinc-900/5">
+		<Card class="shadow-lg shadow-black/5">
 			<form {...signup} class="flex flex-col gap-4">
 				{#each f.allIssues() ?? [] as issue (issue.message)}
 					{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
@@ -62,11 +62,10 @@
 				</Button>
 			</form>
 		</Card>
-		<p class="mt-4 text-center text-sm text-zinc-500">
+		<p class="mt-4 text-center text-sm text-ink-muted">
 			Already have an account? <a
 				href="/login"
-				class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
-				>Sign in</a
+				class="font-medium text-ink underline-offset-4 hover:underline">Sign in</a
 			>
 		</p>
 	{/if}

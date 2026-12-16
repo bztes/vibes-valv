@@ -7,12 +7,9 @@
 </script>
 
 <label class={['flex items-start gap-3', className]}>
-	<input
-		class="mt-0.5 size-4 rounded border-zinc-300 accent-emerald-600 dark:border-zinc-600"
-		{...rest}
-	/>
+	<input class="mt-0.5 size-4 rounded border-edge-strong accent-accent-emphasis" {...rest} />
 	<span class="flex flex-col">
-		<span class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{label}</span>
-		{#if hint}<span class="text-xs text-zinc-500 dark:text-zinc-400">{hint}</span>{/if}
+		<span class="text-sm font-medium text-ink">{label}</span>
+		{#if hint}<span class="text-xs text-ink-muted">{hint}</span>{/if}
 	</span>
 </label>

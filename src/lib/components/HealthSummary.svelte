@@ -55,28 +55,28 @@
 
 	const tone = {
 		ok: {
-			box: 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-white dark:border-emerald-900/70 dark:from-emerald-950/60 dark:to-zinc-900/60',
-			icon: 'bg-emerald-500 text-white shadow-emerald-500/30',
+			box: 'border-success-edge bg-gradient-to-br from-success-soft to-surface',
+			icon: 'bg-success text-white shadow-success/30',
 			name: 'check'
 		},
 		warning: {
-			box: 'border-amber-200 bg-gradient-to-br from-amber-50 to-white dark:border-amber-900/70 dark:from-amber-950/50 dark:to-zinc-900/60',
-			icon: 'bg-amber-500 text-white shadow-amber-500/30',
+			box: 'border-warning-edge bg-gradient-to-br from-warning-soft to-surface',
+			icon: 'bg-warning text-white shadow-warning/30',
 			name: 'alert'
 		},
 		error: {
-			box: 'border-red-200 bg-gradient-to-br from-red-50 to-white dark:border-red-900/70 dark:from-red-950/50 dark:to-zinc-900/60',
-			icon: 'bg-red-500 text-white shadow-red-500/30',
+			box: 'border-danger-edge bg-gradient-to-br from-danger-soft to-surface',
+			icon: 'bg-danger text-white shadow-danger/30',
 			name: 'x'
 		},
 		pending: {
-			box: 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60',
-			icon: 'bg-zinc-200 text-zinc-500 shadow-transparent dark:bg-zinc-800 dark:text-zinc-400',
+			box: 'border-edge bg-surface',
+			icon: 'bg-muted-strong text-ink-muted shadow-transparent',
 			name: 'clock'
 		},
 		empty: {
-			box: 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60',
-			icon: 'bg-zinc-200 text-zinc-500 shadow-transparent dark:bg-zinc-800 dark:text-zinc-400',
+			box: 'border-edge bg-surface',
+			icon: 'bg-muted-strong text-ink-muted shadow-transparent',
 			name: 'database'
 		}
 	} as const;
@@ -89,20 +89,19 @@
 			<Icon name={t.name} class="size-6" strokeWidth={2.5} />
 		</span>
 		<div class="min-w-[12rem] flex-1">
-			<h2 class="text-lg font-semibold tracking-tight text-zinc-900 sm:text-xl dark:text-zinc-50">
+			<h2 class="text-lg font-semibold tracking-tight text-ink sm:text-xl">
 				{headline}
 			</h2>
-			<p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{subline}</p>
+			<p class="mt-1 text-sm text-ink-secondary">{subline}</p>
 		</div>
 		{#if running.length}
 			<span
-				class="inline-flex items-center gap-2 rounded-full bg-sky-100 px-3 py-1 text-sm font-medium text-sky-800 dark:bg-sky-950 dark:text-sky-300"
+				class="inline-flex items-center gap-2 rounded-full bg-info-soft px-3 py-1 text-sm font-medium text-info-soft-ink"
 			>
 				<span class="relative flex size-2">
-					<span
-						class="absolute inline-flex size-full animate-ping rounded-full bg-sky-400 opacity-75"
+					<span class="absolute inline-flex size-full animate-ping rounded-full bg-info opacity-75"
 					></span>
-					<span class="relative inline-flex size-2 rounded-full bg-sky-500"></span>
+					<span class="relative inline-flex size-2 rounded-full bg-info"></span>
 				</span>
 				{running.length === 1
 					? `${running[0].name} is backing up`
@@ -117,23 +116,21 @@
 				<li class="min-w-0">
 					<a
 						href="/repos/{repo.id}"
-						class="flex items-start gap-3 rounded-xl border border-zinc-200/80 bg-white/80 px-3.5 py-3 transition-colors hover:border-zinc-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
+						class="flex items-start gap-3 rounded-xl border border-edge bg-surface/80 px-3.5 py-3 transition-colors hover:border-edge-strong hover:bg-surface"
 					>
 						<Icon
 							name={health.level === 'error' ? 'circle-x' : 'alert'}
 							class={[
 								'mt-0.5 size-4',
-								health.level === 'error'
-									? 'text-red-600 dark:text-red-400'
-									: 'text-amber-600 dark:text-amber-400'
+								health.level === 'error' ? 'text-danger-ink' : 'text-warning-ink'
 							]}
 						/>
 						<span class="min-w-0 text-sm">
-							<span class="font-semibold text-zinc-900 dark:text-zinc-100">
+							<span class="font-semibold text-ink">
 								{repo.owner ? `${repo.owner.name}/` : ''}{repo.name}
 							</span>
-							<span class="text-zinc-500"> – {health.label}</span>
-							<span class="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+							<span class="text-ink-muted"> – {health.label}</span>
+							<span class="block truncate text-xs text-ink-muted">
 								{repo.lastBackupAt
 									? `Last backup ${formatRelative(repo.lastBackupAt)}. `
 									: ''}{health.detail}

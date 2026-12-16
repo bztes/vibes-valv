@@ -38,11 +38,11 @@
 			{#each Object.entries(channelTypes) as [key, info] (key)}
 				<button
 					type="button"
-					class="flex flex-col items-start gap-1 rounded-lg border border-zinc-200 p-4 text-left transition-colors hover:border-emerald-500 hover:bg-emerald-50/50 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:border-zinc-700 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/30"
+					class="flex flex-col items-start gap-1 rounded-lg border border-edge p-4 text-left transition-colors hover:border-accent hover:bg-accent-soft/50 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
 					onclick={() => (type = key as ChannelType)}
 				>
 					<span class="text-sm font-semibold">{info.label}</span>
-					<span class="text-xs text-zinc-500 dark:text-zinc-400">{info.hint}</span>
+					<span class="text-xs text-ink-muted">{info.hint}</span>
 				</button>
 			{/each}
 		</div>
@@ -94,9 +94,7 @@
 			</Field>
 
 			<fieldset class="flex flex-col gap-3">
-				<legend class="mb-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-					Send notifications for
-				</legend>
+				<legend class="mb-2 text-sm font-medium text-ink"> Send notifications for </legend>
 				{#each notificationLevels as level (level)}
 					<Checkbox
 						{...f.levels.as('checkbox', level, channel ? channel.levels.includes(level) : true)}
@@ -106,9 +104,7 @@
 				{/each}
 			</fieldset>
 
-			<div
-				class="flex flex-wrap justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800"
-			>
+			<div class="flex flex-wrap justify-end gap-2 border-t border-edge pt-4">
 				{#if !channel}
 					<Button type="button" variant="ghost" class="mr-auto" onclick={() => (type = null)}>
 						Back

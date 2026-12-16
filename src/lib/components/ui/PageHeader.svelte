@@ -19,20 +19,20 @@
 		{#if back}
 			<a
 				href={back.href}
-				class="mb-3 inline-flex items-center gap-1 text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+				class="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
 			>
 				<Icon name="chevron-left" class="size-4" />
 				{back.label}
 			</a>
 		{/if}
 		<div class="flex flex-wrap items-center gap-3">
-			<h1 class="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
+			<h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
 				{title}
 			</h1>
 			{@render badge?.()}
 		</div>
 		{#if description}
-			<p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+			<p class="mt-1.5 text-sm text-ink-muted">{description}</p>
 		{/if}
 	</div>
 	{#if actions}<div class="flex flex-wrap items-center gap-2">{@render actions()}</div>{/if}

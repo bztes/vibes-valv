@@ -5,9 +5,9 @@
 	const field = tv({
 		slots: {
 			root: 'flex flex-col gap-1.5',
-			label: 'text-sm font-medium text-zinc-800 dark:text-zinc-200',
-			hint: 'text-xs text-zinc-500 dark:text-zinc-400',
-			issue: 'text-xs font-medium text-red-600 dark:text-red-400'
+			label: 'text-sm font-medium text-ink',
+			hint: 'text-xs text-ink-muted',
+			issue: 'text-xs font-medium text-danger-ink'
 		}
 	});
 

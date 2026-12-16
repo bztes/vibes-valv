@@ -3,14 +3,14 @@
 
 	const progress = tv({
 		slots: {
-			track: 'h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800',
+			track: 'h-2 w-full overflow-hidden rounded-full bg-muted-strong',
 			bar: 'h-full rounded-full transition-[width]'
 		},
 		variants: {
 			tone: {
-				ok: { bar: 'bg-emerald-500' },
-				warn: { bar: 'bg-amber-500' },
-				full: { bar: 'bg-red-500' }
+				ok: { bar: 'bg-success' },
+				warn: { bar: 'bg-warning' },
+				full: { bar: 'bg-danger' }
 			}
 		}
 	});

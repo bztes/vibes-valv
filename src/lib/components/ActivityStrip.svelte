@@ -58,9 +58,9 @@
 	});
 
 	const color: Record<DayState, string> = {
-		active: 'bg-emerald-500 dark:bg-emerald-500',
-		running: 'bg-sky-500 animate-pulse',
-		none: 'bg-zinc-200 dark:bg-zinc-800'
+		active: 'bg-success',
+		running: 'bg-info animate-pulse',
+		none: 'bg-muted-strong'
 	};
 </script>
 
@@ -84,7 +84,7 @@
 		{/each}
 	</ol>
 	{#if detailed}
-		<div class="flex justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
+		<div class="flex justify-between text-[11px] text-ink-faint">
 			<span>{days} days ago</span>
 			<span>Today</span>
 		</div>

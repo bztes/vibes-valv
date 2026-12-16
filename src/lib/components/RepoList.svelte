@@ -48,7 +48,7 @@
 </script>
 
 <ul
-	class="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/60"
+	class="divide-y divide-edge-subtle overflow-hidden rounded-2xl border border-edge bg-surface shadow-xs"
 >
 	{#each rows as { repo, health } (repo.id)}
 		{@const d = due(repo)}
@@ -56,7 +56,7 @@
 		<li>
 			<a
 				href="/repos/{repo.id}"
-				class="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-zinc-50 sm:px-5 md:grid-cols-[auto_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto] dark:hover:bg-zinc-800/40"
+				class="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-muted/50 sm:px-5 md:grid-cols-[auto_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto]"
 			>
 				<span
 					class={[
@@ -72,13 +72,14 @@
 
 				<div class="min-w-0">
 					<p class="flex flex-wrap items-center gap-x-2 gap-y-1">
-						<span class="truncate font-semibold text-zinc-900 dark:text-zinc-100">{repo.name}</span>
+						<span class="truncate font-semibold text-ink">{repo.name}</span>
 						<HealthBadge {health} running={repo.connectionCount > 0} />
 					</p>
-					<p class="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">
+					<p class="mt-0.5 truncate text-sm text-ink-muted">
 						{#if showOwner && repo.owner}
-							<span class="font-medium text-zinc-700 dark:text-zinc-300">{repo.owner.name}</span
-							>{repo.description ? ' · ' : ''}
+							<span class="font-medium text-ink-secondary">{repo.owner.name}</span>{repo.description
+								? ' · '
+								: ''}
 						{/if}
 						{#if health.level !== 'ok'}
 							{health.detail}
@@ -90,28 +91,20 @@
 
 				<Icon
 					name="chevron-right"
-					class="size-5 text-zinc-300 transition-transform group-hover:translate-x-0.5 md:order-last dark:text-zinc-600"
+					class="size-5 text-ink-faint transition-transform group-hover:translate-x-0.5 md:order-last"
 				/>
 
 				<div class="col-span-3 hidden md:col-span-1 md:block">
 					<ActivityStrip activity={repo.activity} lastBackupAt={repo.lastBackupAt} />
-					<p class="mt-1 text-[11px] text-zinc-400 dark:text-zinc-500">Last 14 days</p>
+					<p class="mt-1 text-[11px] text-ink-faint">Last 14 days</p>
 				</div>
 
 				<div class="col-span-3 col-start-2 md:col-span-1 md:col-start-auto">
-					<p
-						class="text-sm font-medium text-zinc-900 dark:text-zinc-100"
-						title={formatDateTime(repo.lastBackupAt)}
-					>
+					<p class="text-sm font-medium text-ink" title={formatDateTime(repo.lastBackupAt)}>
 						{repo.lastBackupAt ? `Backup ${formatRelative(repo.lastBackupAt)}` : 'No backup yet'}
 					</p>
 					{#if d}
-						<p
-							class={[
-								'text-xs',
-								d.late ? 'font-medium text-red-600 dark:text-red-400' : 'text-zinc-500'
-							]}
-						>
+						<p class={['text-xs', d.late ? 'font-medium text-danger-ink' : 'text-ink-muted']}>
 							{d.text}
 						</p>
 					{/if}
@@ -119,10 +112,8 @@
 
 				<div class="col-span-3 col-start-2 md:col-span-1 md:col-start-auto">
 					<div class="flex items-baseline justify-between gap-2 text-xs">
-						<span class="font-medium text-zinc-900 dark:text-zinc-100"
-							>{formatBytes(repo.sizeBytes)}</span
-						>
-						<span class="text-zinc-500">
+						<span class="font-medium text-ink">{formatBytes(repo.sizeBytes)}</span>
+						<span class="text-ink-muted">
 							{repo.quota ? `of ${formatBytes(repo.quota)}` : 'no quota'}
 						</span>
 					</div>

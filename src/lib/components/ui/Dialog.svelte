@@ -5,16 +5,13 @@
 	const dialog = tv({
 		slots: {
 			root: [
-				'm-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-xl',
-				'backdrop:bg-zinc-950/50 backdrop:backdrop-blur-[1px]',
-				'dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100'
+				'm-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-edge bg-surface p-0 text-ink shadow-xl',
+				'backdrop:bg-black/50 backdrop:backdrop-blur-[1px]'
 			],
-			header:
-				'flex items-start justify-between gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800',
+			header: 'flex items-start justify-between gap-3 border-b border-edge px-5 py-4',
 			title: 'text-base font-semibold',
-			description: 'mt-0.5 text-sm text-zinc-500 dark:text-zinc-400',
-			close:
-				'-mt-1 -mr-2 rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+			description: 'mt-0.5 text-sm text-ink-muted',
+			close: '-mt-1 -mr-2 rounded-lg p-1.5 text-ink-muted hover:bg-muted hover:text-ink',
 			body: 'px-5 py-5'
 		}
 	});

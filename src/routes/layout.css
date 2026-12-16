@@ -1,8 +1,128 @@
 @import 'tailwindcss';
 
+/*
+ * Semantic color theme. Components use only these tokens (bg-surface, text-ink-muted,
+ * border-edge, bg-danger-soft, …); dark mode is handled here, not with dark: variants.
+ *
+ * Neutrals
+ *   canvas        page background and sunken wells
+ *   surface       cards, dialogs, inputs
+ *   muted         subtle fills, hover backgrounds
+ *   muted-strong  tracks and empty cells
+ *   ink           primary text   (-secondary, -muted, -faint for lower emphasis)
+ *   edge          borders        (-subtle for dividers, -strong for inputs)
+ *   inverse       high-contrast fill (primary button), on-inverse is its text
+ *
+ * Tones: accent (brand), success, warning, danger, info
+ *   <tone>            solid fill: dots, bars, focus rings
+ *   <tone>-emphasis   solid fill with white text (buttons)
+ *   <tone>-ink        text and icons on neutral backgrounds
+ *   <tone>-soft       tinted background
+ *   <tone>-soft-ink   text on the tinted background
+ *   <tone>-edge       border or ring around the tinted background
+ *   accent-glow       backdrop glow on the sign-in pages
+ */
+@theme {
+	--color-canvas: var(--color-zinc-50);
+	--color-surface: var(--color-white);
+	--color-muted: var(--color-zinc-100);
+	--color-muted-strong: var(--color-zinc-200);
+	--color-ink: var(--color-zinc-900);
+	--color-ink-secondary: var(--color-zinc-600);
+	--color-ink-muted: var(--color-zinc-500);
+	--color-ink-faint: var(--color-zinc-400);
+	--color-edge: var(--color-zinc-200);
+	--color-edge-subtle: var(--color-zinc-100);
+	--color-edge-strong: var(--color-zinc-300);
+	--color-inverse: var(--color-zinc-900);
+	--color-on-inverse: var(--color-white);
+
+	--color-accent: var(--color-emerald-500);
+	--color-accent-emphasis: var(--color-emerald-600);
+	--color-accent-ink: var(--color-emerald-600);
+	--color-accent-soft: var(--color-emerald-50);
+	--color-accent-soft-ink: var(--color-emerald-800);
+	--color-accent-edge: var(--color-emerald-200);
+	--color-accent-glow: var(--color-emerald-100);
+
+	--color-success: var(--color-emerald-500);
+	--color-success-emphasis: var(--color-emerald-600);
+	--color-success-ink: var(--color-emerald-600);
+	--color-success-soft: var(--color-emerald-50);
+	--color-success-soft-ink: var(--color-emerald-800);
+	--color-success-edge: var(--color-emerald-200);
+
+	--color-warning: var(--color-amber-500);
+	--color-warning-emphasis: var(--color-amber-600);
+	--color-warning-ink: var(--color-amber-600);
+	--color-warning-soft: var(--color-amber-50);
+	--color-warning-soft-ink: var(--color-amber-800);
+	--color-warning-edge: var(--color-amber-200);
+
+	--color-danger: var(--color-red-500);
+	--color-danger-emphasis: var(--color-red-600);
+	--color-danger-ink: var(--color-red-600);
+	--color-danger-soft: var(--color-red-50);
+	--color-danger-soft-ink: var(--color-red-800);
+	--color-danger-edge: var(--color-red-200);
+
+	--color-info: var(--color-sky-500);
+	--color-info-emphasis: var(--color-sky-600);
+	--color-info-ink: var(--color-sky-600);
+	--color-info-soft: var(--color-sky-50);
+	--color-info-soft-ink: var(--color-sky-800);
+	--color-info-edge: var(--color-sky-200);
+}
+
+@layer theme {
+	:root {
+		@variant dark {
+			--color-canvas: var(--color-zinc-950);
+			--color-surface: var(--color-zinc-900);
+			--color-muted: var(--color-zinc-800);
+			--color-muted-strong: var(--color-zinc-800);
+			--color-ink: var(--color-zinc-100);
+			--color-ink-secondary: var(--color-zinc-400);
+			--color-ink-muted: var(--color-zinc-400);
+			--color-ink-faint: var(--color-zinc-500);
+			--color-edge: var(--color-zinc-800);
+			--color-edge-subtle: var(--color-zinc-800);
+			--color-edge-strong: var(--color-zinc-700);
+			--color-inverse: var(--color-white);
+			--color-on-inverse: var(--color-zinc-900);
+
+			--color-accent-ink: var(--color-emerald-400);
+			--color-accent-soft: color-mix(in oklab, var(--color-emerald-950) 50%, transparent);
+			--color-accent-soft-ink: var(--color-emerald-300);
+			--color-accent-edge: color-mix(in oklab, var(--color-emerald-900) 60%, transparent);
+			--color-accent-glow: color-mix(in oklab, var(--color-emerald-900) 40%, transparent);
+
+			--color-success-ink: var(--color-emerald-400);
+			--color-success-soft: color-mix(in oklab, var(--color-emerald-950) 50%, transparent);
+			--color-success-soft-ink: var(--color-emerald-300);
+			--color-success-edge: color-mix(in oklab, var(--color-emerald-900) 60%, transparent);
+
+			--color-warning-ink: var(--color-amber-400);
+			--color-warning-soft: color-mix(in oklab, var(--color-amber-950) 50%, transparent);
+			--color-warning-soft-ink: var(--color-amber-300);
+			--color-warning-edge: color-mix(in oklab, var(--color-amber-900) 60%, transparent);
+
+			--color-danger-ink: var(--color-red-400);
+			--color-danger-soft: color-mix(in oklab, var(--color-red-950) 50%, transparent);
+			--color-danger-soft-ink: var(--color-red-300);
+			--color-danger-edge: color-mix(in oklab, var(--color-red-900) 60%, transparent);
+
+			--color-info-ink: var(--color-sky-400);
+			--color-info-soft: color-mix(in oklab, var(--color-sky-950) 50%, transparent);
+			--color-info-soft-ink: var(--color-sky-300);
+			--color-info-edge: color-mix(in oklab, var(--color-sky-900) 60%, transparent);
+		}
+	}
+}
+
 @layer base {
 	html {
-		@apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+		@apply bg-canvas text-ink antialiased;
 		color-scheme: light dark;
 		font-feature-settings:
 			'cv11' 1,
@@ -14,6 +134,6 @@
 	}
 
 	::selection {
-		@apply bg-emerald-200 text-emerald-950;
+		@apply bg-accent-edge text-ink;
 	}
 }

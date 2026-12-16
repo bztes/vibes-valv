@@ -16,30 +16,25 @@
 	{/snippet}
 
 	{#if log.length === 0}
-		<p class="px-5 pb-6 text-sm text-zinc-500">
+		<p class="px-5 pb-6 text-sm text-ink-muted">
 			No notifications sent yet. You will be notified here and on your configured services when a
 			backup is overdue.
 		</p>
 	{:else}
-		<ul
-			class="divide-y divide-zinc-100 border-t border-zinc-100 text-sm dark:divide-zinc-800 dark:border-zinc-800"
-		>
+		<ul class="divide-y divide-edge-subtle border-t border-edge-subtle text-sm">
 			{#each log as entry (entry.id)}
 				<li class="flex items-start gap-3 px-5 py-3">
 					<Icon
 						name={entry.success ? 'mail' : 'alert'}
-						class={[
-							'mt-0.5 size-4',
-							entry.success ? 'text-zinc-400' : 'text-red-500 dark:text-red-400'
-						]}
+						class={['mt-0.5 size-4', entry.success ? 'text-ink-faint' : 'text-danger-ink']}
 					/>
 					<div class="min-w-0 flex-1">
-						<p class="text-zinc-800 dark:text-zinc-200">{entry.message}</p>
+						<p class="text-ink">{entry.message}</p>
 						{#if entry.error}
-							<p class="text-xs text-red-600 dark:text-red-400">Delivery failed: {entry.error}</p>
+							<p class="text-xs text-danger-ink">Delivery failed: {entry.error}</p>
 						{/if}
 					</div>
-					<span class="shrink-0 text-xs text-zinc-500" title={formatDateTime(entry.createdAt)}>
+					<span class="shrink-0 text-xs text-ink-muted" title={formatDateTime(entry.createdAt)}>
 						{formatRelative(entry.createdAt)}
 					</span>
 				</li>

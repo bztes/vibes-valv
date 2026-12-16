@@ -82,19 +82,17 @@
 		{/if}
 	{/snippet}
 	{#if mounted && !manager.supported}
-		<div class="border-t border-zinc-100 px-5 py-3 dark:border-zinc-800">
+		<div class="border-t border-edge-subtle px-5 py-3">
 			<Alert>This browser does not support passkeys.</Alert>
 		</div>
 	{/if}
-	<ul
-		class="divide-y divide-zinc-100 border-t border-zinc-100 text-sm dark:divide-zinc-800 dark:border-zinc-800"
-	>
+	<ul class="divide-y divide-edge-subtle border-t border-edge-subtle text-sm">
 		{#each passkeys as passkey (passkey.id)}
 			<li class="flex items-center gap-3 px-5 py-3">
-				<Icon name="fingerprint" class="size-4 shrink-0 text-zinc-500" />
+				<Icon name="fingerprint" class="size-4 shrink-0 text-ink-muted" />
 				<div class="min-w-0 flex-1">
 					<p class="truncate font-medium">{passkey.name}</p>
-					<p class="truncate text-xs text-zinc-500">
+					<p class="truncate text-xs text-ink-muted">
 						Added {formatRelative(passkey.createdAt)} ·
 						{passkey.lastUsedAt
 							? `last used ${formatRelative(passkey.lastUsedAt)}`
@@ -122,7 +120,7 @@
 				</Button>
 			</li>
 		{:else}
-			<li class="px-5 py-6 text-center text-zinc-500">
+			<li class="px-5 py-6 text-center text-ink-muted">
 				No passkeys yet. You sign in with links sent to your email.
 			</li>
 		{/each}
@@ -152,14 +150,14 @@
 			}}
 		>
 			{#if manager.confirm === 'done'}
-				<p class="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+				<p class="flex items-center gap-2 text-sm text-success-ink">
 					<Icon name="circle-check" class="size-4" />Confirmed. Now {current.kind === 'remove'
 						? 'remove'
 						: 'add'} the passkey.
 				</p>
 			{/if}
 			{#if current.kind === 'remove'}
-				<p class="text-sm text-zinc-500 dark:text-zinc-400">
+				<p class="text-sm text-ink-muted">
 					You can no longer sign in with this passkey. Sign-in links still work.
 				</p>
 			{:else}

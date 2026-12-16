@@ -108,18 +108,18 @@
 		<Card title="Usage">
 			<dl class="flex gap-6 text-sm">
 				<div>
-					<dt class="text-xs text-zinc-500">Repos</dt>
+					<dt class="text-xs text-ink-muted">Repos</dt>
 					<dd class="font-medium">{u.repos}</dd>
 				</div>
 				<div>
-					<dt class="text-xs text-zinc-500">Keys</dt>
+					<dt class="text-xs text-ink-muted">Keys</dt>
 					<dd class="font-medium">{u.keys}</dd>
 				</div>
 				<div>
-					<dt class="text-xs text-zinc-500">Used</dt>
+					<dt class="text-xs text-ink-muted">Used</dt>
 					<dd class="font-medium">
 						{formatBytes(u.sizeBytes)}{#if u.storageLimit}
-							<span class="font-normal text-zinc-500"> / {formatBytes(u.storageLimit)}</span>{/if}
+							<span class="font-normal text-ink-muted"> / {formatBytes(u.storageLimit)}</span>{/if}
 					</dd>
 				</div>
 			</dl>
@@ -144,7 +144,7 @@
 				</Alert>
 			{/if}
 			{#if isMe}
-				<p class="text-sm text-zinc-500 dark:text-zinc-400">
+				<p class="text-sm text-ink-muted">
 					Manage your own email and passkeys under <a href="/account" class="underline">Account</a>.
 				</p>
 			{:else}
@@ -190,7 +190,7 @@
 						{#if reset.result?.saved && !reset.pending}
 							<Alert tone="success">Passkeys removed, signed out everywhere.</Alert>
 						{/if}
-						<p class="text-sm text-zinc-500 dark:text-zinc-400">
+						<p class="text-sm text-ink-muted">
 							{u.passkeys === 1 ? '1 passkey' : `${u.passkeys} passkeys`}. If a device was lost,
 							remove them all and sign {u.name} out everywhere; sign-in links still work.
 						</p>
@@ -211,7 +211,7 @@
 					{#each del.fields.allIssues() ?? [] as issue (issue.message)}
 						{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
 					{/each}
-					<p class="text-sm text-zinc-600 dark:text-zinc-400">
+					<p class="text-sm text-ink-secondary">
 						Deleting removes the account and all of its repositories from Valv.
 					</p>
 					<Checkbox

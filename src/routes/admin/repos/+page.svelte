@@ -52,13 +52,13 @@
 	<HealthSummary repos={filtered} />
 
 	<div>
-		<p class="mb-3 text-sm text-zinc-500 dark:text-zinc-400">
+		<p class="mb-3 text-sm text-ink-muted">
 			{filtered.length}
 			{filtered.length === 1 ? 'repository' : 'repositories'} · {formatBytes(totalSize)} total
 		</p>
 		{#if filtered.length === 0}
 			<Card>
-				<p class="py-8 text-center text-sm text-zinc-500">No repositories.</p>
+				<p class="py-8 text-center text-sm text-ink-muted">No repositories.</p>
 			</Card>
 		{:else}
 			<RepoList repos={filtered} showOwner />

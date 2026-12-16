@@ -156,7 +156,7 @@
 </PageHeader>
 
 <nav
-	class="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-zinc-200)] dark:shadow-[inset_0_-1px_0_var(--color-zinc-800)]"
+	class="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-edge)]"
 	aria-label="Repository sections"
 >
 	{#each tabs as t (t.id)}
@@ -165,9 +165,7 @@
 			aria-current={tab === t.id ? 'page' : undefined}
 			class={[
 				'flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors',
-				tab === t.id
-					? 'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100'
-					: 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+				tab === t.id ? 'border-ink text-ink' : 'border-transparent text-ink-muted hover:text-ink'
 			]}
 		>
 			<Icon name={t.icon} class="size-4" />
@@ -177,8 +175,8 @@
 					class={[
 						'rounded-full px-1.5 text-xs',
 						repoKeys.length
-							? 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
-							: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+							? 'bg-muted text-ink-secondary'
+							: 'bg-warning-soft text-warning-soft-ink'
 					]}>{repoKeys.length}</span
 				>
 			{/if}
@@ -194,7 +192,7 @@
 
 		<!-- status at a glance -->
 		<section
-			class="grid overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs lg:grid-cols-[1.4fr_1fr] dark:border-zinc-800 dark:bg-zinc-900/60"
+			class="grid overflow-hidden rounded-2xl border border-edge bg-surface shadow-xs lg:grid-cols-[1.4fr_1fr]"
 		>
 			<div class="flex gap-4 p-6">
 				<span
@@ -209,7 +207,7 @@
 					/>
 				</span>
 				<div class="min-w-0">
-					<p class="text-sm font-medium text-zinc-500">Last backup</p>
+					<p class="text-sm font-medium text-ink-muted">Last backup</p>
 					<p
 						class="text-2xl font-semibold tracking-tight"
 						title={formatDateTime(repo.lastBackupAt)}
@@ -217,15 +215,13 @@
 						{repo.lastBackupAt ? formatRelative(repo.lastBackupAt) : 'No backup yet'}
 					</p>
 					{#if repo.lastBackupAt}
-						<p class="text-sm text-zinc-500">{formatDateTime(repo.lastBackupAt)}</p>
+						<p class="text-sm text-ink-muted">{formatDateTime(repo.lastBackupAt)}</p>
 					{/if}
 					{#if dueText}
 						<p
 							class={[
 								'mt-3 inline-flex items-center gap-1.5 text-sm',
-								dueText.late
-									? 'font-medium text-red-600 dark:text-red-400'
-									: 'text-zinc-600 dark:text-zinc-400'
+								dueText.late ? 'font-medium text-danger-ink' : 'text-ink-secondary'
 							]}
 						>
 							<Icon name="clock" class="size-4" />{dueText.text}
@@ -235,7 +231,7 @@
 						<p class={['mt-2 text-sm', style.text]}>{health.detail}</p>
 					{/if}
 					{#each openConnections as c (c.id)}
-						<p class="mt-2 text-sm text-sky-700 dark:text-sky-300">
+						<p class="mt-2 text-sm text-info-soft-ink">
 							Backing up now: {keyName(c.keyId)}{c.client ? ` from ${c.client}` : ''}, started
 							{formatRelative(c.startedAt)}
 						</p>
@@ -244,46 +240,44 @@
 			</div>
 
 			<dl
-				class="grid grid-cols-2 gap-px border-t border-zinc-100 bg-zinc-100 lg:border-t-0 lg:border-l dark:border-zinc-800 dark:bg-zinc-800"
+				class="grid grid-cols-2 gap-px border-t border-edge-subtle bg-muted lg:border-t-0 lg:border-l"
 			>
-				<div class="bg-white p-5 dark:bg-zinc-900">
-					<dt class="text-xs font-medium text-zinc-500">Storage</dt>
+				<div class="bg-surface p-5">
+					<dt class="text-xs font-medium text-ink-muted">Storage</dt>
 					<dd class="mt-1 text-lg font-semibold">{formatBytes(repo.sizeBytes)}</dd>
 					{#if repo.quota}
 						<Progress class="mt-2" value={repo.sizeBytes / repo.quota} label="Quota usage" />
-						<p class="mt-1 text-xs text-zinc-500">
+						<p class="mt-1 text-xs text-ink-muted">
 							{Math.round((repo.sizeBytes / repo.quota) * 100)}% of {formatBytes(repo.quota)}
 						</p>
 					{:else}
-						<p class="text-xs text-zinc-500">no quota</p>
+						<p class="text-xs text-ink-muted">no quota</p>
 					{/if}
 				</div>
-				<div class="bg-white p-5 dark:bg-zinc-900">
-					<dt class="text-xs font-medium text-zinc-500">Warning after</dt>
+				<div class="bg-surface p-5">
+					<dt class="text-xs font-medium text-ink-muted">Warning after</dt>
 					<dd class="mt-1 text-lg font-semibold">
 						{repo.alertAfterHours ? `${repo.alertAfterHours} h` : 'Off'}
 					</dd>
-					<a
-						href="#settings"
-						class="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+					<a href="#settings" class="text-xs text-ink-muted hover:text-ink"
 						>without a backup · change</a
 					>
 				</div>
-				<div class="bg-white p-5 dark:bg-zinc-900">
-					<dt class="text-xs font-medium text-zinc-500">Access</dt>
+				<div class="bg-surface p-5">
+					<dt class="text-xs font-medium text-ink-muted">Access</dt>
 					<dd class="mt-1 flex items-center gap-1.5 text-lg font-semibold">
-						{#if repo.appendOnly}<Icon name="shield" class="size-4 text-emerald-600" />{/if}
+						{#if repo.appendOnly}<Icon name="shield" class="size-4 text-success-ink" />{/if}
 						{repo.appendOnly ? 'Append-only' : 'Full'}
 					</dd>
-					<p class="text-xs text-zinc-500">
+					<p class="text-xs text-ink-muted">
 						{repoKeys.length}
 						{repoKeys.length === 1 ? 'key' : 'keys'}
 					</p>
 				</div>
-				<div class="bg-white p-5 dark:bg-zinc-900">
-					<dt class="text-xs font-medium text-zinc-500">Last scanned</dt>
+				<div class="bg-surface p-5">
+					<dt class="text-xs font-medium text-ink-muted">Last scanned</dt>
 					<dd class="mt-1 text-lg font-semibold">{formatRelative(repo.lastScanAt)}</dd>
-					<p class="text-xs text-zinc-500">created {formatDateTime(repo.createdAt)}</p>
+					<p class="text-xs text-ink-muted">created {formatDateTime(repo.createdAt)}</p>
 				</div>
 			</dl>
 		</section>
@@ -298,16 +292,14 @@
 								class={[
 									'flex h-full gap-3 rounded-xl border p-4 transition-colors',
 									step.done
-										? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/60 dark:bg-emerald-950/20'
-										: 'border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/40'
+										? 'border-success-edge bg-success-soft/50'
+										: 'border-edge hover:border-edge-strong hover:bg-muted/50'
 								]}
 							>
 								<span
 									class={[
 										'grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold',
-										step.done
-											? 'bg-emerald-500 text-white'
-											: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+										step.done ? 'bg-success text-white' : 'bg-muted text-ink-secondary'
 									]}
 								>
 									{#if step.done}<Icon name="check" class="size-4" strokeWidth={3} />{:else}{i +
@@ -315,7 +307,7 @@
 								</span>
 								<span>
 									<span class="block text-sm font-semibold">{step.title}</span>
-									<span class="block text-xs text-zinc-500">{step.text}</span>
+									<span class="block text-xs text-ink-muted">{step.text}</span>
 								</span>
 							</a>
 						</li>
@@ -336,11 +328,11 @@
 
 		<Card flush title="Connection log" description="The most recent client sessions.">
 			{#if repo.connections.length === 0}
-				<p class="px-5 pb-5 text-sm text-zinc-500">No connections yet.</p>
+				<p class="px-5 pb-5 text-sm text-ink-muted">No connections yet.</p>
 			{:else}
-				<div class="overflow-x-auto border-t border-zinc-100 dark:border-zinc-800">
+				<div class="overflow-x-auto border-t border-edge-subtle">
 					<table class="w-full text-left text-sm">
-						<thead class="text-xs text-zinc-500">
+						<thead class="text-xs text-ink-muted">
 							<tr>
 								<th class="px-5 py-2.5 font-medium">Started</th>
 								<th class="px-5 py-2.5 font-medium">Duration</th>
@@ -348,13 +340,13 @@
 								<th class="px-5 py-2.5 font-medium">Client</th>
 							</tr>
 						</thead>
-						<tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
+						<tbody class="divide-y divide-edge-subtle">
 							{#each repo.connections as c (c.id)}
-								<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/30">
+								<tr class="hover:bg-muted/50">
 									<td class="px-5 py-2.5 whitespace-nowrap" title={formatDateTime(c.startedAt)}>
 										{formatDateTime(c.startedAt)}
 									</td>
-									<td class="px-5 py-2.5 whitespace-nowrap text-zinc-600 dark:text-zinc-400">
+									<td class="px-5 py-2.5 whitespace-nowrap text-ink-secondary">
 										{#if c.endedAt}
 											{formatDuration(c.startedAt, c.endedAt)}
 										{:else}
@@ -362,7 +354,7 @@
 										{/if}
 									</td>
 									<td class="px-5 py-2.5">{keyName(c.keyId)}</td>
-									<td class="px-5 py-2.5 font-mono text-xs text-zinc-500">{c.client ?? '–'}</td>
+									<td class="px-5 py-2.5 font-mono text-xs text-ink-muted">{c.client ?? '–'}</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -381,22 +373,20 @@
 		>
 			{#if repoKeys.length === 0}
 				<div
-					class="flex flex-col items-center gap-2 border-t border-zinc-100 px-5 py-10 text-center dark:border-zinc-800"
+					class="flex flex-col items-center gap-2 border-t border-edge-subtle px-5 py-10 text-center"
 				>
 					<span
-						class="grid size-11 place-items-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400"
+						class="grid size-11 place-items-center rounded-2xl bg-warning-soft text-warning-ink"
 					>
 						<Icon name="key" />
 					</span>
 					<p class="font-medium">No key yet</p>
-					<p class="max-w-xs text-sm text-zinc-500">
+					<p class="max-w-xs text-sm text-ink-muted">
 						Add {info.key.singular.toLowerCase()} for the computer that backs up to this repository.
 					</p>
 				</div>
 			{:else}
-				<ul
-					class="divide-y divide-zinc-100 border-t border-zinc-100 dark:divide-zinc-800 dark:border-zinc-800"
-				>
+				<ul class="divide-y divide-edge-subtle border-t border-edge-subtle">
 					{#each repoKeys as key (key.id)}
 						{@const del = deleteKey.for(key.id)}
 						{@const edit = updateKey.for(key.id)}
@@ -404,7 +394,7 @@
 							<div class="flex flex-wrap items-start justify-between gap-3">
 								<div class="flex min-w-0 gap-3">
 									<span
-										class="grid size-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
+										class="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-ink-muted"
 									>
 										<Icon name="key" class="size-4" />
 									</span>
@@ -422,8 +412,8 @@
 												</Badge>
 											{/if}
 										</p>
-										<p class="truncate font-mono text-xs text-zinc-500">{key.detail}</p>
-										<p class="text-xs text-zinc-500">added {formatDateTime(key.createdAt)}</p>
+										<p class="truncate font-mono text-xs text-ink-muted">{key.detail}</p>
+										<p class="text-xs text-ink-muted">added {formatDateTime(key.createdAt)}</p>
 									</div>
 								</div>
 								<form {...del}>
@@ -435,7 +425,7 @@
 							</div>
 							<details class="group mt-3 pl-12">
 								<summary
-									class="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+									class="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"
 								>
 									<Icon
 										name="chevron-right"
@@ -517,7 +507,7 @@
 					<Input {...add.fields.name.as('text')} placeholder={keyComment || 'laptop'} />
 				</Field>
 				{#if repo.type === 'restic'}
-					<p class="text-xs text-zinc-500">
+					<p class="text-xs text-ink-muted">
 						A random password is generated. Together with the key's id as username, restic uses it
 						to log in to the REST server.
 					</p>
@@ -532,9 +522,7 @@
 				<Button disabled={!!add.pending}><Icon name="plus" class="size-4" />Add key</Button>
 			</form>
 			{#if repo.type === 'borg'}
-				<details
-					class="group mt-5 border-t border-zinc-100 pt-4 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400"
-				>
+				<details class="group mt-5 border-t border-edge-subtle pt-4 text-sm text-ink-secondary">
 					<summary class="flex cursor-pointer list-none items-center gap-1 font-medium">
 						<Icon name="chevron-right" class="size-4 transition-transform group-open:rotate-90" />
 						Don't have a key yet?
@@ -565,7 +553,7 @@
 						value={resticSetup('<key id>', '<key password>')}
 						multiline
 					/>
-					<p class="text-xs text-zinc-500">
+					<p class="text-xs text-ink-muted">
 						Username and password come from one of the <a href="#keys" class="underline"
 							>access keys</a
 						>. restic before 0.17 doesn't read <code>RESTIC_REST_USERNAME</code> and
@@ -575,15 +563,13 @@
 						backups cannot be restored.
 					</p>
 				{:else}
-					<div class="flex gap-1 rounded-xl bg-zinc-100 p-1 text-sm dark:bg-zinc-800">
+					<div class="flex gap-1 rounded-xl bg-muted p-1 text-sm">
 						{#each [['pika', 'Pika Backup'], ['shell', 'borg (Shell)']] as const as [id, label] (id)}
 							<button
 								type="button"
 								class={[
 									'flex-1 rounded-lg px-3 py-1.5 font-medium transition-colors',
-									client === id
-										? 'bg-white shadow-sm dark:bg-zinc-900'
-										: 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+									client === id ? 'bg-surface shadow-sm' : 'text-ink-secondary hover:text-ink'
 								]}
 								onclick={() => (client = id)}>{label}</button
 							>
@@ -591,11 +577,11 @@
 					</div>
 
 					{#if client === 'pika'}
-						<ol class="flex flex-col gap-3 text-sm text-zinc-700 dark:text-zinc-300">
+						<ol class="flex flex-col gap-3 text-sm text-ink-secondary">
 							{#each [`Make sure your computer's public SSH key has been added under <a href="#keys" class="font-medium underline">SSH keys</a>.`, 'In Pika Backup: <em>Set Up Backup</em> → <em>Create New Repository</em> → <em>Remote Location</em>.', 'Paste the repository URL from above.', 'Keep encryption enabled and store the password safely – without it the backups cannot be restored.', 'Under <em>Schedule</em>, enable e.g. daily backups.'] as step, i (i)}
 								<li class="flex gap-3">
 									<span
-										class="grid size-6 shrink-0 place-items-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+										class="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-ink-secondary"
 										>{i + 1}</span
 									>
 									<!-- static text from the list above -->
@@ -604,12 +590,12 @@
 								</li>
 							{/each}
 						</ol>
-						<p class="text-xs text-zinc-500">
+						<p class="text-xs text-ink-muted">
 							For an already initialized repository choose <em>Use Existing Repository</em> instead.
 						</p>
 					{:else}
 						<CopyField label="Setup and first backup" value={borgSetup} multiline />
-						<p class="text-xs text-zinc-500">
+						<p class="text-xs text-ink-muted">
 							For automatic backups, use e.g. a systemd timer or cron job running
 							<code>borg create</code>. The passphrase can be provided via
 							<code>BORG_PASSCOMMAND</code>.
@@ -626,8 +612,8 @@
 			>
 				<ul class="flex flex-col gap-2 font-mono text-xs">
 					{#each hostKeys as key (key.fingerprint)}
-						<li class="rounded-lg bg-zinc-50 px-3 py-2 break-all dark:bg-zinc-950">
-							<span class="text-zinc-500">{key.type}</span><br />{key.fingerprint}
+						<li class="rounded-lg bg-canvas px-3 py-2 break-all">
+							<span class="text-ink-muted">{key.type}</span><br />{key.fingerprint}
 						</li>
 					{/each}
 				</ul>
@@ -700,7 +686,7 @@
 					{#each remove.fields.allIssues() ?? [] as issue (issue.message)}
 						{#if !issue.path.length}<Alert tone="danger">{issue.message}</Alert>{/if}
 					{/each}
-					<p class="text-sm text-zinc-600 dark:text-zinc-400">
+					<p class="text-sm text-ink-secondary">
 						Deleting removes the repository from Valv and revokes all access to it.
 						{#if !repo.canDeleteData}
 							The backup data stays on the server – ask an administrator if it should be deleted.

@@ -74,13 +74,11 @@
 			{/if}
 
 			<fieldset class="flex flex-col gap-2">
-				<legend class="mb-1 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-					Backup tool
-				</legend>
+				<legend class="mb-1 text-sm font-medium text-ink"> Backup tool </legend>
 				<div class="grid gap-2 sm:grid-cols-2">
 					{#each repoTypes as t (t)}
 						<label
-							class="flex cursor-pointer gap-3 rounded-xl border border-zinc-200 p-3 has-checked:border-zinc-900 has-checked:bg-zinc-50 dark:border-zinc-800 dark:has-checked:border-zinc-300 dark:has-checked:bg-zinc-800/40"
+							class="flex cursor-pointer gap-3 rounded-xl border border-edge p-3 has-checked:border-ink has-checked:bg-muted/50"
 						>
 							<input
 								{...type.as('radio', t)}
@@ -89,13 +87,13 @@
 							/>
 							<span>
 								<span class="block text-sm font-semibold">{repoTypeInfo[t].label}</span>
-								<span class="block text-xs text-zinc-500">{repoTypeInfo[t].hint}</span>
+								<span class="block text-xs text-ink-muted">{repoTypeInfo[t].hint}</span>
 							</span>
 						</label>
 					{/each}
 				</div>
 				{#each type.issues() ?? [] as issue (issue.message)}
-					<p class="text-xs text-red-600">{issue.message}</p>
+					<p class="text-xs text-danger-ink">{issue.message}</p>
 				{/each}
 			</fieldset>
 
@@ -119,7 +117,7 @@
 				<Input {...alertAfterHours.as('number', 26)} min="0" step="1" />
 			</Field>
 
-			<p class="text-xs text-zinc-500">
+			<p class="text-xs text-ink-muted">
 				Quota and append-only mode can be set in the repository's settings afterwards. Append-only
 				mode can also be set per key{storageLimit
 					? `, and ${forOther ? "the owner's" : 'your'} storage limit of ${formatBytes(storageLimit)} always applies`

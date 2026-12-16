@@ -4,18 +4,18 @@
 
 	const card = tv({
 		slots: {
-			root: 'rounded-2xl border border-zinc-200/80 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60',
+			root: 'rounded-2xl border border-edge bg-surface shadow-xs',
 			header: 'flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4',
-			title: 'text-[15px] font-semibold text-zinc-900 dark:text-zinc-100',
-			description: 'mt-1 text-sm text-zinc-500 dark:text-zinc-400',
+			title: 'text-[15px] font-semibold text-ink',
+			description: 'mt-1 text-sm text-ink-muted',
 			body: 'px-5 pb-5'
 		},
 		variants: {
 			tone: {
 				default: {},
 				danger: {
-					root: 'border-red-200 dark:border-red-900/60',
-					title: 'text-red-700 dark:text-red-400'
+					root: 'border-danger-edge',
+					title: 'text-danger-ink'
 				}
 			},
 			flush: { true: { body: 'p-0' } },

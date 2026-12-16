@@ -25,7 +25,7 @@
 </script>
 
 <div class="flex flex-col gap-4">
-	<p class="text-sm text-zinc-500 dark:text-zinc-400">
+	<p class="text-sm text-ink-muted">
 		For your safety, confirm it’s you first. You won’t be asked again for 10 minutes.
 	</p>
 
